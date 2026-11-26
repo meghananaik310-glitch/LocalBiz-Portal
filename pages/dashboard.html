@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - LocalBiz</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <header>
+        <h2 class="logo">LocalBiz Analytics</h2>
+
+        <nav>
+            <a href="../index.html">Home</a>
+            <a href="offers.html">Offers</a>
+            <a href="wishlist.html">Wishlist</a>
+        </nav>
+    </header>
+
+    <main class="section">
+
+        <h1>Advanced Analytics Dashboard 📊</h1>
+
+        <p>Understand your business performance and customer interests.</p>
+
+        <div class="analytics-container">
+
+            <div class="analytics-card">
+                <h3>Total Products</h3>
+                <p id="totalProducts">0</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Total Businesses</h3>
+                <p id="totalBusinesses">0</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Wishlist Items</h3>
+                <p id="totalWishlist">0</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Total Offers</h3>
+                <p id="totalOffers">0</p>
+            </div>
+            <div class="analytics-card">
+    <h3>Most Popular Category</h3>
+    <p id="popularCategory">-</p>
+</div>
+         <div class="analytics-card">
+    <h3>Total Customer Reviews</h3>
+    <p id="totalReviews">0</p>
+</div>
+<div class="analytics-card">
+    <h3>Average Customer Rating</h3>
+    <p id="averageRating">0 ⭐</p>
+</div>
+        </div>
+
+        <section class="analytics-section">
+    <h2>Popular Categories</h2>
+    <div id="categoryAnalytics"></div>
+</section>
+<section class="analytics-section">
+    <h2>Business-wise Product Analytics 🏪</h2>
+    <div id="businessAnalytics"></div>
+</section>
+<section class="analytics-section">
+    <h2>Most Reviewed Products ⭐</h2>
+    <div id="mostReviewedProducts"></div>
+</section>
+
+<section class="analytics-section">
+    <h2>Product Category Chart 📊</h2>
+    <canvas id="categoryChart"></canvas>
+</section>
+    </main>
+
+    <footer>
+        <p>© 2026 LocalBiz | Business Analytics</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js"></script>
+
+</body>
+</html>

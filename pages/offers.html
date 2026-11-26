@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offers and Discounts</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="offers.css">
+</head>
+<body>
+
+    <header>
+        <h1>Offers and Discounts</h1>
+        <nav>
+            <a href="../index.html">Home</a>
+        </nav>
+    </header>
+
+    <main class="offers-container">
+
+        <h2>Add a Special Offer</h2>
+        <p>Businesses can share their latest offers with customers.</p>
+
+        <form id="offerForm">
+
+            <label for="businessName">Business Name</label>
+            <input
+                type="text"
+                id="businessName"
+                placeholder="Enter business name"
+                required
+            >
+
+            <label for="offerTitle">Offer Title</label>
+            <input
+                type="text"
+                id="offerTitle"
+                placeholder="Example: Festival Special"
+                required
+            >
+
+            <label for="discount">Discount Percentage (%)</label>
+            <input
+                type="number"
+                id="discount"
+                min="1"
+                max="100"
+                placeholder="Enter discount"
+                required
+            >
+
+            <label for="offerDescription">Offer Description</label>
+            <textarea
+                id="offerDescription"
+                placeholder="Describe your offer"
+                required
+            ></textarea>
+
+            <label for="expiryDate">Expiry Date</label>
+            <input
+                type="date"
+                id="expiryDate"
+                required
+            >
+
+            <button type="submit">Add Offer</button>
+
+        </form>
+
+        <h2>Available Offers</h2>
+
+        <div id="offersList"></div>
+
+    </main>
+
+    <script src="offers.js"></script>
+
+</body>
+</html>

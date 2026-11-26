@@ -1,0 +1,45 @@
+
+.notifications-container {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.notifications-container h2 {
+    color: #123b65;
+    margin-bottom: 12px;
+}
+
+#clearNotifications {
+    background: #c0392b;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 15px 0;
+}
+
+.notification-card {
+    background: #f4f8f7;
+    border-left: 5px solid #147d64;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+.notification-card h3 {
+    color: #147d64;
+    margin-bottom: 8px;
+}
+
+.notification-card p {
+    color: #444;
+}
+
+.notification-card small {
+    color: #777;
+}

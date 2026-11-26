@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1795472529259,
+    "business": "Meghana",
+    "title": "ugadi offer",
+    "discount": 75,
+    "description": "get 75% offers",
+    "expiryDate": "2026-12-05"
+  },
+  {
+    "id": 1795474482402,
+    "business": "Raksha",
+    "title": "mega deal",
+    "discount": 50,
+    "description": "Get 50% offers",
+    "expiryDate": "2026-12-23"
+  },
+  {
+    "id": 1795477061322,
+    "business": "Raksha",
+    "title": "mega deal",
+    "discount": 80,
+    "description": "get 80% offers",
+    "expiryDate": "2026-12-18"
+  }
+]

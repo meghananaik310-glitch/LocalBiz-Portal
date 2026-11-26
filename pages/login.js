@@ -1,0 +1,59 @@
+
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+
+loginTab.addEventListener("click", function() {
+    loginForm.hidden = false;
+    registerForm.hidden = true;
+
+    loginTab.classList.add("active");
+    registerTab.classList.remove("active");
+});
+
+registerTab.addEventListener("click", function() {
+    registerForm.hidden = false;
+    loginForm.hidden = true;
+
+    registerTab.classList.add("active");
+    loginTab.classList.remove("active");
+});
+registerForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const role = document.getElementById("userRole").value;
+
+    const authMessage = document.getElementById("authMessage");
+
+    try {
+        const response = await fetch("/api/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                password: password,
+                role: role
+            })
+        });
+
+        const result = await response.json();
+
+        authMessage.textContent = result.message;
+
+        if (response.ok) {
+            registerForm.reset();
+        }
+
+    } catch (error) {
+        console.error("Registration error:", error);
+        authMessage.textContent = "Could not connect to the server.";
+    }
+});

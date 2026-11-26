@@ -1,0 +1,516 @@
+
+const express = require("express");
+const path = require("path");
+
+const app = express();
+const session = require("express-session");
+
+app.use(session({
+    secret: process.env.SESSION_SECRET || "localbiz-development-secret",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000
+    }
+}));
+const PORT = 3000;
+
+// Read JSON data
+app.use(express.json({ limit: "5mb" }));
+
+// Serve website files
+app.use(express.static(__dirname));
+app.get("/api/status", (req, res) => {
+    res.json({
+        message: "LocalBiz backend connected successfully!"
+    });
+});
+// Start server
+
+const fs = require("fs");
+const crypto = require("crypto");
+const { promisify } = require("util");
+
+const scrypt = promisify(crypto.scrypt);
+
+const productsFile = path.join(__dirname, "data", "products.json");
+const offersFile = path.join(__dirname, "data", "offers.json");
+const reviewsFile = path.join(__dirname, "data", "reviews.json");
+const wishlistFile = path.join(__dirname, "data", "wishlist.json");
+const notificationsFile = path.join(__dirname, "data", "notifications.json");
+const usersFile = path.join(__dirname, "data", "users.json");
+// Get products from server storage
+app.get("/api/products", (req, res) => {
+    try {
+        const data = fs.readFileSync(productsFile, "utf8");
+        const products = JSON.parse(data);
+
+        res.json(products);
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to load products"
+        });
+    }
+});
+// Get offers from server storage
+app.get("/api/offers", (req, res) => {
+    try {
+        const data = fs.readFileSync(offersFile, "utf8");
+        const offers = JSON.parse(data);
+
+        res.json(offers);
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to load offers"
+        });
+    }
+});
+// Get reviews from server storage
+app.get("/api/reviews", (req, res) => {
+    try {
+        const data = fs.readFileSync(reviewsFile, "utf8");
+        const reviews = JSON.parse(data);
+
+        res.json(reviews);
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to load reviews"
+        });
+    }
+});
+// Get all notifications
+app.get("/api/notifications", (req, res) => {
+    try {
+        const notifications = JSON.parse(
+            fs.readFileSync(notificationsFile, "utf8")
+        );
+
+        res.json(notifications);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to load notifications"
+        });
+    }
+});
+// Add a new notification
+app.post("/api/notifications", (req, res) => {
+    try {
+        const notifications = JSON.parse(
+            fs.readFileSync(notificationsFile, "utf8")
+        );
+
+        const notification = req.body;
+
+        if (!notification || !notification.title || !notification.message) {
+            return res.status(400).json({
+                message: "Invalid notification details"
+            });
+        }
+
+        notifications.push(notification);
+
+        fs.writeFileSync(
+            notificationsFile,
+            JSON.stringify(notifications, null, 2)
+        );
+
+        res.status(201).json({
+            message: "Notification saved successfully!"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to save notification"
+        });
+    }
+});
+// Clear all notifications
+app.delete("/api/notifications", (req, res) => {
+    try {
+        fs.writeFileSync(
+            notificationsFile,
+            JSON.stringify([], null, 2)
+        );
+
+        res.json({
+            message: "All notifications cleared!"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to clear notifications"
+        });
+    }
+});
+// Get wishlist from server storage
+app.get("/api/wishlist", (req, res) => {
+    try {
+        const data = fs.readFileSync(wishlistFile, "utf8");
+        const wishlist = JSON.parse(data);
+
+        res.json(wishlist);
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to load wishlist"
+        });
+    }
+});
+// Add a product to wishlist
+app.post("/api/wishlist", (req, res) => {
+    try {
+        const wishlist = JSON.parse(
+            fs.readFileSync(wishlistFile, "utf8")
+        );
+
+        const product = req.body;
+
+        if (!product || !product.name || !product.business) {
+            return res.status(400).json({
+                message: "Invalid product details"
+            });
+        }
+
+        wishlist.push(product);
+
+        fs.writeFileSync(
+            wishlistFile,
+            JSON.stringify(wishlist, null, 2)
+        );
+
+        res.status(201).json({
+            message: "Product added to wishlist!"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to save wishlist"
+        });
+    }
+});
+// Remove a product from wishlist
+app.delete("/api/wishlist/:index", (req, res) => {
+    try {
+        const wishlist = JSON.parse(
+            fs.readFileSync(wishlistFile, "utf8")
+        );
+
+        const index = Number(req.params.index);
+
+        if (
+            !Number.isInteger(index) ||
+            index < 0 ||
+            index >= wishlist.length
+        ) {
+            return res.status(404).json({
+                message: "Wishlist product not found"
+            });
+        }
+
+        wishlist.splice(index, 1);
+
+        fs.writeFileSync(
+            wishlistFile,
+            JSON.stringify(wishlist, null, 2)
+        );
+
+        res.json({
+            message: "Product removed from wishlist!"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to remove product"
+        });
+    }
+});
+// Save a new review
+app.post("/api/reviews", (req, res) => {
+    try {
+        const reviews = JSON.parse(
+            fs.readFileSync(reviewsFile, "utf8")
+        );
+
+        const newReview = req.body;
+
+        if (
+            !newReview ||
+            !newReview.product ||
+            !newReview.text ||
+            !Number.isInteger(newReview.rating) ||
+            newReview.rating < 1 ||
+            newReview.rating > 5
+        ) {
+            return res.status(400).json({
+                message: "Invalid review details"
+            });
+        }
+
+        reviews.push(newReview);
+
+        fs.writeFileSync(
+            reviewsFile,
+            JSON.stringify(reviews, null, 2)
+        );
+
+        res.status(201).json({
+            message: "Review saved successfully!",
+            review: newReview
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to save review"
+        });
+    }
+});
+// Save a new offer
+app.post("/api/offers", (req, res) => {
+    try {
+        const offers = JSON.parse(
+            fs.readFileSync(offersFile, "utf8")
+        );
+
+        const newOffer = req.body;
+
+        if (
+            !newOffer ||
+            !newOffer.business ||
+            !newOffer.title ||
+            !newOffer.description
+        ) {
+            return res.status(400).json({
+                message: "Required offer details are missing"
+            });
+        }
+
+        offers.push(newOffer);
+
+        fs.writeFileSync(
+            offersFile,
+            JSON.stringify(offers, null, 2)
+        );
+
+        res.status(201).json({
+            message: "Offer saved successfully!",
+            offer: newOffer
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to save offer"
+        });
+    }
+});
+// Delete an offer
+app.delete("/api/offers/:index", (req, res) => {
+    try {
+        const offers = JSON.parse(
+            fs.readFileSync(offersFile, "utf8")
+        );
+
+        const index = Number(req.params.index);
+
+        if (
+            !Number.isInteger(index) ||
+            index < 0 ||
+            index >= offers.length
+        ) {
+            return res.status(404).json({
+                message: "Offer not found"
+            });
+        }
+
+        offers.splice(index, 1);
+
+        fs.writeFileSync(
+            offersFile,
+            JSON.stringify(offers, null, 2)
+        );
+
+        res.json({
+            message: "Offer deleted successfully!"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to delete offer"
+        });
+    }
+});
+app.post("/api/products", (req, res) => {
+    try {
+        const products = JSON.parse(
+            fs.readFileSync(productsFile, "utf8")
+        );
+
+        const newProduct = req.body;
+
+        if (!newProduct || !newProduct.name || !newProduct.business) {
+            return res.status(400).json({
+                message: "Product name and business are required"
+            });
+        }
+
+        products.push(newProduct);
+
+        fs.writeFileSync(
+            productsFile,
+            JSON.stringify(products, null, 2)
+        );
+
+        res.status(201).json({
+            message: "Product saved successfully!",
+            product: newProduct
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to save product"
+        });
+    }
+});
+// Register a new user
+app.post("/api/register", async (req, res) => {
+    try {
+        const { name, email, password, role } = req.body;
+
+        if (!name || !email || !password || !role) {
+            return res.status(400).json({
+                message: "Please fill in all fields."
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                message: "Password must contain at least 8 characters."
+            });
+        }
+
+        const users = JSON.parse(
+            fs.readFileSync(usersFile, "utf8")
+        );
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existingUser = users.find(
+            user => user.email === normalizedEmail
+        );
+
+        if (existingUser) {
+            return res.status(409).json({
+                message: "Email is already registered."
+            });
+        }
+
+        const salt = crypto.randomBytes(16).toString("hex");
+
+        const hashedPassword = await scrypt(
+            password,
+            salt,
+            64
+        );
+
+        const newUser = {
+            id: Date.now(),
+            name: name.trim(),
+            email: normalizedEmail,
+            role: role,
+            salt: salt,
+            password: hashedPassword.toString("hex")
+        };
+
+        users.push(newUser);
+
+        fs.writeFileSync(
+            usersFile,
+            JSON.stringify(users, null, 2)
+        );
+
+        res.status(201).json({
+            message: "Registration successful!"
+        });
+
+    } catch (error) {
+        console.error("Registration error:", error);
+
+        res.status(500).json({
+            message: "Registration failed."
+        });
+    }
+});
+// Login an existing user
+app.post("/api/login", async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Please enter email and password."
+            });
+        }
+
+        const users = JSON.parse(
+            fs.readFileSync(usersFile, "utf8")
+        );
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = users.find(
+            item => item.email === normalizedEmail
+        );
+
+        if (!user) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        const hashedPassword = await scrypt(
+            password,
+            user.salt,
+            64
+        );
+
+        const storedPassword = Buffer.from(
+            user.password,
+            "hex"
+        );
+
+        if (
+            !crypto.timingSafeEqual(
+                hashedPassword,
+                storedPassword
+            )
+        ) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        req.session.user = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        };
+
+        res.json({
+            message: "Login successful!",
+            user: req.session.user
+        });
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        res.status(500).json({
+            message: "Login failed."
+        });
+    }
+});
+app.listen(PORT, function () {
+    console.log(`LocalBiz server running at http://localhost:${PORT}`);
+});

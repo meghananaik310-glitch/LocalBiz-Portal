@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Business Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navigation bar -->
+    <header>
+        <h2 class="logo">LocalBiz</h2>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#products">Products</a>
+            <a href="#about">About</a>
+            <a href="pages/wishlist.html">My Wishlist</a>
+            <a href="pages/dashboard.html">Analytics Dashboard</a>
+        </nav>
+    </header>
+
+    <!-- Welcome section -->
+    <section class="hero">
+        <h1>Discover Local Businesses Near You</h1>
+        <p>Explore local shops, discover products and support small businesses.</p>
+
+        
+<input
+    type="text"
+    id="searchInput"
+    placeholder="Search products or businesses..."
+>
+
+<button type="button" id="searchButton">Search</button>
+<input
+    type="text"
+    id="locationInput"
+    placeholder="Search businesses by area or city..."
+>
+
+    </section>
+
+    <!-- Categories section -->
+    <section id="categories" class="section">
+        <h2>Explore Categories</h2>
+
+       
+<div class="category-container">
+    <button class="filter-btn active" data-category="all">
+        All
+    </button>
+
+    <button class="filter-btn" data-category="grocery">
+        Vegetables & Groceries
+    </button>
+
+    <button class="filter-btn" data-category="beauty">
+        Beauty & Makeup
+    </button>
+
+    <button class="filter-btn" data-category="fashion">
+        Clothing & Fashion
+    </button>
+
+    <button class="filter-btn" data-category="food">
+        Bakery & Food
+    </button>
+</div>
+
+    </section>
+
+    <!-- Products section -->
+    <section id="products" class="section">
+        <h2>Popular Products</h2>
+
+    
+<!-- Add Product Form -->
+<section class="section" id="add-product">
+    <h2>Add Your Business Product</h2>
+
+    <form id="productForm" class="product-form">
+        <input
+            type="text"
+            id="businessName"
+            placeholder="Business name"
+            required
+        >
+        <input
+    type="text"
+    id="businessLocation"
+    placeholder="Business location (area or city)"
+    required
+>
+
+        <input
+            type="text"
+            id="productName"
+            placeholder="Product name"
+            required
+        >
+
+        <select id="productCategory" required>
+            <option value="">Select category</option>
+            <option value="grocery">Vegetables & Groceries</option>
+            <option value="beauty">Beauty & Makeup</option>
+            <option value="fashion">Clothing & Fashion</option>
+            <option value="food">Bakery & Food</option>
+        </select>
+
+        <input
+            type="number"
+            id="productPrice"
+            placeholder="Price in ₹"
+            min="0.01"
+            step="0.01"
+            required
+        >
+        <input
+    type="file"
+    id="productImage"
+    accept="image/*"
+>
+<!--Product image Upload-->
+<img
+id="imagePreview"
+style="display:none;width:150px;"
+alt="Product preview"
+>
+
+        <button type="submit">Add Product</button>
+    </form>
+   
+    <p id="formMessage" role="status"></p>
+</section>
+   
+<div class="product-container" id="productContainer">
+
+    <div class="product" data-category="grocery">
+        <h3>Fresh Vegetables</h3>
+        <p>Local Grocery Store</p>
+        <p>Fresh products from your local market.</p>
+    </div>
+
+    <div class="product" data-category="beauty">
+        <h3>Beauty Essentials</h3>
+        <p>Local Beauty Shop</p>
+        <p>Explore everyday beauty products.</p>
+    </div>
+
+    <div class="product" data-category="fashion">
+        <h3>Fashion Collection</h3>
+        <p>Local Clothing Store</p>
+        <p>Discover styles from local sellers.</p>
+    </div>
+
+    <div class="product" data-category="food">
+        <h3>Fresh Bakery Cake</h3>
+        <p>Local Bakery</p>
+        <p>Discover delicious bakery products.</p>
+    </div>
+
+    <p id="noResults" hidden>
+        No matching products found. Try another search.
+    </p>
+
+</div>
+
+        </div>
+        <!-- Recommended Products Section -->
+<section class="section" id="recommendations">
+
+    <h2>Recommended for You 🤖</h2>
+
+    <p>Discover products based on your interests and wishlist.</p>
+
+    <div class="product-container" id="recommendedProducts">
+    </div>
+
+</section>
+    </section>
+
+    <!-- About section -->
+    <section id="about" class="section">
+        <h2>About LocalBiz</h2>
+        <p>Our goal is to help local businesses promote their products
+        and understand customer interests.</p>
+    </section>
+
+    <footer>
+        <p>© 2026 LocalBiz | Supporting Local Businesses</p>
+    </footer>
+<script src="script.js"></script>
+</body>
+</html>
