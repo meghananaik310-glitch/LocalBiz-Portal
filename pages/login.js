@@ -57,3 +57,38 @@ registerForm.addEventListener("submit", async function(event) {
         authMessage.textContent = "Could not connect to the server.";
     }
 });
+// Login existing user
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const authMessage = document.getElementById("authMessage");
+
+    try {
+        const response = await fetch("/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        authMessage.textContent = result.message;
+
+        if (response.ok) {
+            loginForm.reset();
+        }
+
+    } catch (error) {
+        console.error("Login error:", error);
+        authMessage.textContent = "Could not connect to the server.";
+    }
+});
