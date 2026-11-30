@@ -4,6 +4,7 @@ const registerTab = document.getElementById("registerTab");
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
+const logoutButton = document.getElementById("logoutButton");
 
 loginTab.addEventListener("click", function() {
     loginForm.hidden = false;
@@ -82,13 +83,44 @@ loginForm.addEventListener("submit", async function(event) {
         const result = await response.json();
 
         authMessage.textContent = result.message;
+if (response.ok) {
+    loginForm.reset();
 
-        if (response.ok) {
-            loginForm.reset();
-        }
+    loginForm.hidden = true;
+    registerForm.hidden = true;
 
+    logoutButton.hidden = false;
+}
     } catch (error) {
         console.error("Login error:", error);
         authMessage.textContent = "Could not connect to the server.";
+    }
+});
+// Logout user
+logoutButton.addEventListener("click", async function() {
+    try {
+        const response = await fetch("/api/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            logoutButton.hidden = true;
+            loginForm.hidden = false;
+            registerForm.hidden = true;
+
+            loginTab.classList.add("active");
+            registerTab.classList.remove("active");
+
+            document.getElementById("authMessage").textContent =
+                result.message;
+        }
+
+    } catch (error) {
+        console.error("Logout error:", error);
+        document.getElementById("authMessage").textContent =
+            "Could not log out.";
     }
 });

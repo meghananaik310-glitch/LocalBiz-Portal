@@ -511,6 +511,36 @@ app.post("/api/login", async (req, res) => {
         });
     }
 });
+// Logout user
+app.post("/api/logout", (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).json({
+                message: "Logout failed."
+            });
+        }
+
+        res.clearCookie("connect.sid");
+
+        res.json({
+            message: "Logout successful!"
+        });
+    });
+});
+// Check whether user is logged in
+app.get("/api/me", (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({
+            loggedIn: false,
+            message: "Please login first."
+        });
+    }
+
+    res.json({
+        loggedIn: true,
+        user: req.session.user
+    });
+});
 app.listen(PORT, function () {
     console.log(`LocalBiz server running at http://localhost:${PORT}`);
 });
