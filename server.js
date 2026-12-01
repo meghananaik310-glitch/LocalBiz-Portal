@@ -52,7 +52,7 @@ const wishlistFile = path.join(__dirname, "data", "wishlist.json");
 const notificationsFile = path.join(__dirname, "data", "notifications.json");
 const usersFile = path.join(__dirname, "data", "users.json");
 // Get products from server storage
-app.get("/api/products", requireLogin, (req, res) => {
+app.get("/api/products", (req, res) => {
     try {
         const data = fs.readFileSync(productsFile, "utf8");
         const products = JSON.parse(data);
@@ -161,7 +161,11 @@ app.get("/api/wishlist", requireLogin, (req, res) => {
         const data = fs.readFileSync(wishlistFile, "utf8");
         const wishlist = JSON.parse(data);
 
-        res.json(wishlist);
+       const userWishlist = wishlist.filter(function(item) {
+    return item.userId === req.session.user.id;
+});
+
+res.json(userWishlist);
     } catch (error) {
         res.status(500).json({
             message: "Unable to load wishlist"
@@ -176,12 +180,14 @@ app.post("/api/wishlist", requireLogin, (req, res) => {
         );
 
         const product = req.body;
+        product.userId = req.session.user.id;
 
         if (!product || !product.name || !product.business) {
             return res.status(400).json({
                 message: "Invalid product details"
             });
         }
+        product.userId = req.session.user.id;
 
         wishlist.push(product);
 
@@ -207,19 +213,24 @@ app.delete("/api/wishlist/:index", requireLogin, (req, res) => {
             fs.readFileSync(wishlistFile, "utf8")
         );
 
+        const userId = req.session.user.id;
+        const userWishlist = wishlist
+            .map((item, index) => ({ item, index }))
+            .filter(entry => entry.item.userId === userId);
+
         const index = Number(req.params.index);
 
         if (
             !Number.isInteger(index) ||
             index < 0 ||
-            index >= wishlist.length
+            index >= userWishlist.length
         ) {
             return res.status(404).json({
                 message: "Wishlist product not found"
             });
         }
 
-        wishlist.splice(index, 1);
+        wishlist.splice(userWishlist[index].index, 1);
 
         fs.writeFileSync(
             wishlistFile,

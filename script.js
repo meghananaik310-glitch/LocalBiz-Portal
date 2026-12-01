@@ -145,10 +145,15 @@ wishlistButton.addEventListener("click", async function () {
         // Get the current wishlist from the backend
         const getResponse = await fetch("/api/wishlist");
 
-        if (!getResponse.ok) {
-            throw new Error("Could not load wishlist");
-        }
+       if (getResponse.status === 401) {
+    alert("Please login to add products to your wishlist.");
+    window.location.href = "/pages/login.html";
+    return;
+}
 
+if (!getResponse.ok) {
+    throw new Error("Could not load wishlist");
+}
         const wishlist = await getResponse.json();
 
         // Check whether the product is already added
@@ -176,10 +181,15 @@ wishlistButton.addEventListener("click", async function () {
 })
         });
 
-        if (!response.ok) {
-            throw new Error("Could not add product");
-        }
+      if (response.status === 401) {
+    alert("Please login to add products to your wishlist.");
+    window.location.href = "/pages/login.html";
+    return;
+}
 
+if (!response.ok) {
+    throw new Error("Could not add product");
+}
         displayRecommendations();
 
         alert("Product added to wishlist!");
