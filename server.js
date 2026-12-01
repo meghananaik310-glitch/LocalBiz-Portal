@@ -16,6 +16,15 @@ app.use(session({
         maxAge: 24 * 60 * 60 * 1000
     }
 }));
+function requireLogin(req, res, next) {
+    if (!req.session || !req.session.user) {
+        return res.status(401).json({
+            message: "Please login first."
+        });
+    }
+
+    next();
+}
 const PORT = 3000;
 
 // Read JSON data
@@ -43,7 +52,7 @@ const wishlistFile = path.join(__dirname, "data", "wishlist.json");
 const notificationsFile = path.join(__dirname, "data", "notifications.json");
 const usersFile = path.join(__dirname, "data", "users.json");
 // Get products from server storage
-app.get("/api/products", (req, res) => {
+app.get("/api/products", requireLogin, (req, res) => {
     try {
         const data = fs.readFileSync(productsFile, "utf8");
         const products = JSON.parse(data);
@@ -56,7 +65,7 @@ app.get("/api/products", (req, res) => {
     }
 });
 // Get offers from server storage
-app.get("/api/offers", (req, res) => {
+app.get("/api/offers", requireLogin, (req, res) => {
     try {
         const data = fs.readFileSync(offersFile, "utf8");
         const offers = JSON.parse(data);
@@ -69,7 +78,7 @@ app.get("/api/offers", (req, res) => {
     }
 });
 // Get reviews from server storage
-app.get("/api/reviews", (req, res) => {
+app.get("/api/reviews", requireLogin, (req, res) => {
     try {
         const data = fs.readFileSync(reviewsFile, "utf8");
         const reviews = JSON.parse(data);
@@ -82,7 +91,7 @@ app.get("/api/reviews", (req, res) => {
     }
 });
 // Get all notifications
-app.get("/api/notifications", (req, res) => {
+app.get("/api/notifications", requireLogin, (req, res) => {
     try {
         const notifications = JSON.parse(
             fs.readFileSync(notificationsFile, "utf8")
@@ -97,7 +106,7 @@ app.get("/api/notifications", (req, res) => {
     }
 });
 // Add a new notification
-app.post("/api/notifications", (req, res) => {
+app.post("/api/notifications", requireLogin, (req, res) => {
     try {
         const notifications = JSON.parse(
             fs.readFileSync(notificationsFile, "utf8")
@@ -129,7 +138,7 @@ app.post("/api/notifications", (req, res) => {
     }
 });
 // Clear all notifications
-app.delete("/api/notifications", (req, res) => {
+app.delete("/api/notifications", requireLogin, (req, res) => {
     try {
         fs.writeFileSync(
             notificationsFile,
@@ -147,7 +156,7 @@ app.delete("/api/notifications", (req, res) => {
     }
 });
 // Get wishlist from server storage
-app.get("/api/wishlist", (req, res) => {
+app.get("/api/wishlist", requireLogin, (req, res) => {
     try {
         const data = fs.readFileSync(wishlistFile, "utf8");
         const wishlist = JSON.parse(data);
@@ -160,7 +169,7 @@ app.get("/api/wishlist", (req, res) => {
     }
 });
 // Add a product to wishlist
-app.post("/api/wishlist", (req, res) => {
+app.post("/api/wishlist", requireLogin, (req, res) => {
     try {
         const wishlist = JSON.parse(
             fs.readFileSync(wishlistFile, "utf8")
@@ -192,7 +201,7 @@ app.post("/api/wishlist", (req, res) => {
     }
 });
 // Remove a product from wishlist
-app.delete("/api/wishlist/:index", (req, res) => {
+app.delete("/api/wishlist/:index", requireLogin, (req, res) => {
     try {
         const wishlist = JSON.parse(
             fs.readFileSync(wishlistFile, "utf8")
@@ -228,7 +237,7 @@ app.delete("/api/wishlist/:index", (req, res) => {
     }
 });
 // Save a new review
-app.post("/api/reviews", (req, res) => {
+app.post("/api/reviews", requireLogin, (req, res) => {
     try {
         const reviews = JSON.parse(
             fs.readFileSync(reviewsFile, "utf8")
@@ -268,7 +277,7 @@ app.post("/api/reviews", (req, res) => {
     }
 });
 // Save a new offer
-app.post("/api/offers", (req, res) => {
+app.post("/api/offers", requireLogin, (req, res) => {
     try {
         const offers = JSON.parse(
             fs.readFileSync(offersFile, "utf8")
@@ -306,7 +315,7 @@ app.post("/api/offers", (req, res) => {
     }
 });
 // Delete an offer
-app.delete("/api/offers/:index", (req, res) => {
+app.delete("/api/offers/:index", requireLogin, (req, res) => {
     try {
         const offers = JSON.parse(
             fs.readFileSync(offersFile, "utf8")
@@ -341,7 +350,7 @@ app.delete("/api/offers/:index", (req, res) => {
         });
     }
 });
-app.post("/api/products", (req, res) => {
+app.post("/api/products", requireLogin, (req, res) => {
     try {
         const products = JSON.parse(
             fs.readFileSync(productsFile, "utf8")
