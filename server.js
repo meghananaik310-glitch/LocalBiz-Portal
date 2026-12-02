@@ -64,6 +64,69 @@ app.get("/api/products", (req, res) => {
         });
     }
 });
+// Get products added by the logged-in business owner
+app.get("/api/my-products", requireLogin, (req, res) => {
+    try {
+        const products = JSON.parse(
+            fs.readFileSync(productsFile, "utf8")
+        );
+
+        const myProducts = products.filter(function(product) {
+            return product.ownerId === req.session.user.id;
+        });
+
+        res.json(myProducts);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to load your products"
+        });
+    }
+});
+// Delete a product owned by the logged-in user
+app.delete("/api/my-products/:index", requireLogin, (req, res) => {
+    try {
+        const products = JSON.parse(
+            fs.readFileSync(productsFile, "utf8")
+        );
+
+        const userId = req.session.user.id;
+
+        const myProducts = products
+            .map((product, index) => ({ product, index }))
+            .filter(item => item.product.ownerId === userId);
+
+        const index = Number(req.params.index);
+
+        if (
+            !Number.isInteger(index) ||
+            index < 0 ||
+            index >= myProducts.length
+        ) {
+            return res.status(404).json({
+                message: "Your product was not found"
+            });
+        }
+
+        products.splice(myProducts[index].index, 1);
+
+        fs.writeFileSync(
+            productsFile,
+            JSON.stringify(products, null, 2)
+        );
+
+        res.json({
+            message: "Product deleted successfully!"
+        });
+
+    } catch (error) {
+        console.error("Product deletion error:", error);
+
+        res.status(500).json({
+            message: "Unable to delete product"
+        });
+    }
+});
 // Get offers from server storage
 app.get("/api/offers", requireLogin, (req, res) => {
     try {
@@ -367,7 +430,10 @@ app.post("/api/products", requireLogin, (req, res) => {
             fs.readFileSync(productsFile, "utf8")
         );
 
-        const newProduct = req.body;
+       const newProduct = {
+    ...req.body,
+    ownerId: req.session.user.id
+};
 
         if (!newProduct || !newProduct.name || !newProduct.business) {
             return res.status(400).json({
