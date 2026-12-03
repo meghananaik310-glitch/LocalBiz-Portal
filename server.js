@@ -66,6 +66,11 @@ app.get("/api/products", (req, res) => {
 });
 // Get products added by the logged-in business owner
 app.get("/api/my-products", requireLogin, (req, res) => {
+        if (req.session.user.role !== "business") {
+        return res.status(403).json({
+            message: "Only business owners can view their products."
+        });
+    }
     try {
         const products = JSON.parse(
             fs.readFileSync(productsFile, "utf8")
@@ -86,6 +91,11 @@ app.get("/api/my-products", requireLogin, (req, res) => {
 
 // Update a product owned by the logged-in user
 app.put("/api/my-products/:index", requireLogin, (req, res) => {
+        if (req.session.user.role !== "business") {
+        return res.status(403).json({
+            message: "Only business owners can edit products."
+        });
+    }
     try {
         const products = JSON.parse(
             fs.readFileSync(productsFile, "utf8")
@@ -144,6 +154,11 @@ app.put("/api/my-products/:index", requireLogin, (req, res) => {
 
 // Delete a product owned by the logged-in user
 app.delete("/api/my-products/:index", requireLogin, (req, res) => {
+        if (req.session.user.role !== "business") {
+        return res.status(403).json({
+            message: "Only business owners can delete products."
+        });
+    }
     try {
         const products = JSON.parse(
             fs.readFileSync(productsFile, "utf8")
@@ -484,6 +499,11 @@ app.delete("/api/offers/:index", requireLogin, (req, res) => {
     }
 });
 app.post("/api/products", requireLogin, (req, res) => {
+        if (req.session.user.role !== "business") {
+        return res.status(403).json({
+            message: "Only business owners can add products."
+        });
+    }
     try {
         const products = JSON.parse(
             fs.readFileSync(productsFile, "utf8")
@@ -528,6 +548,11 @@ app.post("/api/register", async (req, res) => {
                 message: "Please fill in all fields."
             });
         }
+        if (!["customer", "business"].includes(role)) {
+    return res.status(400).json({
+        message: "Please select a valid account type."
+    });
+}
 
         if (password.length < 8) {
             return res.status(400).json({
