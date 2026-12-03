@@ -83,6 +83,65 @@ app.get("/api/my-products", requireLogin, (req, res) => {
         });
     }
 });
+
+// Update a product owned by the logged-in user
+app.put("/api/my-products/:index", requireLogin, (req, res) => {
+    try {
+        const products = JSON.parse(
+            fs.readFileSync(productsFile, "utf8")
+        );
+
+        const userId = req.session.user.id;
+
+        const myProducts = products
+            .map((product, index) => ({ product, index }))
+            .filter(item => item.product.ownerId === userId);
+
+        const index = Number(req.params.index);
+
+        if (
+            !Number.isInteger(index) ||
+            index < 0 ||
+            index >= myProducts.length
+        ) {
+            return res.status(404).json({
+                message: "Your product was not found"
+            });
+        }
+
+        const updatedProduct = {
+            ...myProducts[index].product,
+            ...req.body,
+            ownerId: userId
+        };
+
+        if (!updatedProduct.name || !updatedProduct.business) {
+            return res.status(400).json({
+                message: "Product name and business are required"
+            });
+        }
+
+        products[myProducts[index].index] = updatedProduct;
+
+        fs.writeFileSync(
+            productsFile,
+            JSON.stringify(products, null, 2)
+        );
+
+        res.json({
+            message: "Product updated successfully!",
+            product: updatedProduct
+        });
+
+    } catch (error) {
+        console.error("Product update error:", error);
+
+        res.status(500).json({
+            message: "Unable to update product"
+        });
+    }
+});
+
 // Delete a product owned by the logged-in user
 app.delete("/api/my-products/:index", requireLogin, (req, res) => {
     try {

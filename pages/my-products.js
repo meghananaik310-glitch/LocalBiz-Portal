@@ -21,6 +21,16 @@ async function loadMyProducts() {
         products.forEach(function(product, index) {
             const card = document.createElement("div");
             card.className = "analytics-card";
+            // Display product image
+if (product.image) {
+    const image = document.createElement("img");
+
+    image.src = product.image;
+    image.alt = product.name;
+    image.className = "my-product-image";
+
+    card.appendChild(image);
+}
 
             const name = document.createElement("h3");
             name.textContent = product.name;
@@ -33,6 +43,17 @@ async function loadMyProducts() {
 
             const price = document.createElement("p");
             price.textContent = "Price: ₹" + product.price;
+            // Edit button
+const editButton = document.createElement("button");
+editButton.textContent = "Edit";
+editButton.style.background = "#2874A6";
+editButton.style.marginRight = "10px";
+
+editButton.addEventListener("click", function() {
+    editProduct(index, product);
+});
+
+card.appendChild(editButton);
 
             const deleteButton = document.createElement("button");
             deleteButton.textContent = "Delete";
@@ -76,3 +97,133 @@ async function deleteProduct(index) {
 }
 
 loadMyProducts();
+
+async function editProduct(index, product) {
+    const form = document.createElement("div");
+
+    const nameInput = document.createElement("input");
+    nameInput.value = product.name || "";
+    nameInput.placeholder = "Product name";
+
+    const businessInput = document.createElement("input");
+    businessInput.value = product.business || "";
+    businessInput.placeholder = "Business name";
+
+    const locationInput = document.createElement("input");
+    locationInput.value = product.location || "";
+    locationInput.placeholder = "Location";
+
+    const descriptionInput = document.createElement("textarea");
+    descriptionInput.value = product.description || "";
+    descriptionInput.placeholder = "Description";
+
+    const categoryInput = document.createElement("select");
+
+    ["grocery", "beauty", "fashion", "food"].forEach(function(category) {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        categoryInput.appendChild(option);
+    });
+
+    categoryInput.value = product.category || "grocery";
+
+    const priceInput = document.createElement("input");
+    priceInput.type = "number";
+    priceInput.min = "0.01";
+    priceInput.step = "0.01";
+    priceInput.value = product.price || "";
+
+    const imageInput = document.createElement("input");
+    imageInput.type = "file";
+    imageInput.accept = "image/*";
+
+    form.append(
+        nameInput,
+        businessInput,
+        locationInput,
+        descriptionInput,
+        categoryInput,
+        priceInput,
+        imageInput
+    );
+
+    const saveButton = document.createElement("button");
+    saveButton.textContent = "Save Changes";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.textContent = "Cancel";
+
+    form.append(saveButton, cancelButton);
+    container.prepend(form);
+
+    cancelButton.onclick = function() {
+        form.remove();
+    };
+
+    saveButton.onclick = async function() {
+        if (
+            !nameInput.value.trim() ||
+            !businessInput.value.trim() ||
+            !priceInput.value ||
+            Number(priceInput.value) <= 0
+        ) {
+            alert("Please enter valid product details.");
+            return;
+        }
+
+        const file = imageInput.files[0];
+
+        if (file && file.size > 1024 * 1024) {
+            alert("Image must be smaller than 1 MB.");
+            return;
+        }
+
+        let image = product.image || "";
+
+        async function saveProduct(updatedImage) {
+            try {
+                const response = await fetch("/api/my-products/" + index, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: nameInput.value.trim(),
+                        business: businessInput.value.trim(),
+                        location: locationInput.value.trim(),
+                        description: descriptionInput.value.trim(),
+                        category: categoryInput.value,
+                        price: Number(priceInput.value),
+                        image: updatedImage
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message);
+                }
+
+                alert("Product updated successfully!");
+                form.remove();
+                loadMyProducts();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        if (file) {
+            const reader = new FileReader();
+
+            reader.onload = function() {
+                saveProduct(reader.result);
+            };
+
+            reader.readAsDataURL(file);
+        } else {
+            saveProduct(image);
+        }
+    };
+}
