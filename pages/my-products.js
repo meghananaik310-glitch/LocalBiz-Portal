@@ -96,7 +96,39 @@ async function deleteProduct(index) {
     }
 }
 
-loadMyProducts();
+async function checkBusinessAccess() {
+    try {
+        const response = await fetch("/api/me", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!result.loggedIn) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (result.user.role !== "business") {
+            alert("Only business users can access My Products.");
+            window.location.href = "../index.html";
+            return;
+        }
+
+        loadMyProducts();
+
+    } catch (error) {
+        console.error("Access check failed:", error);
+        window.location.href = "../index.html";
+    }
+}
+
+checkBusinessAccess();
 
 async function editProduct(index, product) {
     const form = document.createElement("div");

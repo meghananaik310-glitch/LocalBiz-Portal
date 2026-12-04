@@ -25,6 +25,15 @@ function requireLogin(req, res, next) {
 
     next();
 }
+function requireBusiness(req, res, next) {
+    if (req.session.user.role !== "business") {
+        return res.status(403).json({
+            message: "Only business users can manage products."
+        });
+    }
+
+    next();
+}
 const PORT = 3000;
 
 // Read JSON data
@@ -65,7 +74,7 @@ app.get("/api/products", (req, res) => {
     }
 });
 // Get products added by the logged-in business owner
-app.get("/api/my-products", requireLogin, (req, res) => {
+app.get("/api/my-products", requireLogin, requireBusiness, (req, res) => {
         if (req.session.user.role !== "business") {
         return res.status(403).json({
             message: "Only business owners can view their products."
@@ -90,7 +99,7 @@ app.get("/api/my-products", requireLogin, (req, res) => {
 });
 
 // Update a product owned by the logged-in user
-app.put("/api/my-products/:index", requireLogin, (req, res) => {
+app.put("/api/my-products/:index", requireLogin, requireBusiness, (req, res) => {
         if (req.session.user.role !== "business") {
         return res.status(403).json({
             message: "Only business owners can edit products."
@@ -153,7 +162,7 @@ app.put("/api/my-products/:index", requireLogin, (req, res) => {
 });
 
 // Delete a product owned by the logged-in user
-app.delete("/api/my-products/:index", requireLogin, (req, res) => {
+app.delete("/api/my-products/:index", requireLogin, requireBusiness, (req, res) => {
         if (req.session.user.role !== "business") {
         return res.status(403).json({
             message: "Only business owners can delete products."
@@ -425,13 +434,16 @@ app.post("/api/reviews", requireLogin, (req, res) => {
     }
 });
 // Save a new offer
-app.post("/api/offers", requireLogin, (req, res) => {
+app.post("/api/offers", requireLogin, requireBusiness, (req, res) => {
     try {
         const offers = JSON.parse(
             fs.readFileSync(offersFile, "utf8")
         );
 
-        const newOffer = req.body;
+        const newOffer = {
+    ...req.body,
+    ownerId: req.session.user.id
+};
 
         if (
             !newOffer ||
@@ -463,7 +475,7 @@ app.post("/api/offers", requireLogin, (req, res) => {
     }
 });
 // Delete an offer
-app.delete("/api/offers/:index", requireLogin, (req, res) => {
+app.delete("/api/offers/:index", requireLogin, requireBusiness, (req, res) => {
     try {
         const offers = JSON.parse(
             fs.readFileSync(offersFile, "utf8")
@@ -480,6 +492,11 @@ app.delete("/api/offers/:index", requireLogin, (req, res) => {
                 message: "Offer not found"
             });
         }
+        if (offers[index].ownerId !== req.session.user.id) {
+    return res.status(403).json({
+        message: "You can only delete your own offers."
+    });
+}
 
         offers.splice(index, 1);
 
@@ -498,7 +515,7 @@ app.delete("/api/offers/:index", requireLogin, (req, res) => {
         });
     }
 });
-app.post("/api/products", requireLogin, (req, res) => {
+app.post("/api/products", requireLogin, requireBusiness, (req, res) => {
         if (req.session.user.role !== "business") {
         return res.status(403).json({
             message: "Only business owners can add products."

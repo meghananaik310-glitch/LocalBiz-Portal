@@ -1,6 +1,33 @@
 
 const offerForm = document.getElementById("offerForm");
 const offersList = document.getElementById("offersList");
+let currentUser = null;
+async function checkUserRole() {
+    try {
+        const response = await fetch("/api/me", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            window.location.href = "login.html";
+            return false;
+        }
+
+        const result = await response.json();
+
+        currentUser = result.user;
+
+        if (currentUser.role !== "business") {
+            offerForm.hidden = true;
+        }
+
+        return true;
+
+    } catch (error) {
+        console.error("User role check failed:", error);
+        return false;
+    }
+}
 
 // Load saved offers
 let savedOffers = [];
@@ -66,45 +93,49 @@ function displayOffers() {
         const status = document.createElement("p");
         status.textContent =
             offer.expiryDate < getTodayDate() ? "Expired" : "Available";
+            card.append(
+    heading,
+    business,
+    discount,
+    description,
+    expiry,
+    status
+);
+if (
+    currentUser &&
+    currentUser.role === "business" &&
+    offer.ownerId === currentUser.id
+) {
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete Offer";
+    deleteButton.type = "button";
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete Offer";
-        deleteButton.type = "button";
-deleteButton.addEventListener("click", async function() {
-    if (!confirm("Are you sure you want to delete this offer?")) {
-        return;
-    }
-
-    try {
-        const response = await fetch("/api/offers/" + index, {
-            method: "DELETE"
-        });
-
-        if (!response.ok) {
-            throw new Error("Could not delete offer");
+    deleteButton.addEventListener("click", async function() {
+        if (!confirm("Are you sure you want to delete this offer?")) {
+            return;
         }
 
-        savedOffers.splice(index, 1);
-        displayOffers();
+        try {
+            const response = await fetch("/api/offers/" + index, {
+                method: "DELETE"
+            });
 
-        alert("Offer deleted successfully!");
+            if (!response.ok) {
+                throw new Error("Could not delete offer");
+            }
 
-    } catch (error) {
-        console.error(error);
-        alert("Could not delete the offer.");
-    }
+            savedOffers.splice(index, 1);
+            displayOffers();
+            alert("Offer deleted successfully!");
 
-});
+        } catch (error) {
+            console.error(error);
+            alert("Could not delete the offer.");
+        }
+    });
 
-        card.append(
-            heading,
-            business,
-            discount,
-            description,
-            expiry,
-            status,
-            deleteButton
-        );
+    card.appendChild(deleteButton);
+}
 
         offersList.appendChild(card);
     });
@@ -152,11 +183,20 @@ offerForm.addEventListener("submit", async function(event) {
             },
             body: JSON.stringify(newOffer)
         });
+if (response.status === 403) {
+    alert("Only business users can create offers.");
+    return;
+}
 
-        if (!response.ok) {
-            throw new Error("Unable to save offer");
-        }
+if (response.status === 401) {
+    alert("Please login first.");
+    window.location.href = "login.html";
+    return;
+}
 
+if (!response.ok) {
+    throw new Error("Unable to save offer");
+}
         savedOffers.push(newOffer);
 
         // Create notification
@@ -190,4 +230,14 @@ if (!notificationResponse.ok) {
 });
 
 // Display saved offers when page opens
-loadOffersFromBackend();
+async function initializeOffersPage() {
+    const allowed = await checkUserRole();
+
+    if (!allowed) {
+        return;
+    }
+
+    await loadOffersFromBackend();
+}
+
+initializeOffersPage();
