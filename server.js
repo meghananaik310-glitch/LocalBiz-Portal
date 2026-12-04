@@ -252,13 +252,16 @@ app.get("/api/notifications", requireLogin, (req, res) => {
     }
 });
 // Add a new notification
-app.post("/api/notifications", requireLogin, (req, res) => {
+app.post("/api/notifications", requireLogin, requireBusiness, (req, res) => {
     try {
         const notifications = JSON.parse(
             fs.readFileSync(notificationsFile, "utf8")
         );
 
-        const notification = req.body;
+       const notification = {
+    ...req.body,
+    ownerId: req.session.user.id
+};
 
         if (!notification || !notification.title || !notification.message) {
             return res.status(400).json({
@@ -284,7 +287,7 @@ app.post("/api/notifications", requireLogin, (req, res) => {
     }
 });
 // Clear all notifications
-app.delete("/api/notifications", requireLogin, (req, res) => {
+app.delete("/api/notifications", requireLogin, requireBusiness, (req, res) => {
     try {
         fs.writeFileSync(
             notificationsFile,
