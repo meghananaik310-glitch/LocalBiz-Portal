@@ -1,9 +1,16 @@
-
+require("dotenv").config();
 const express = require("express");
 const path = require("path");
 
+const mongoose = require("mongoose");
+const Product = require("./models/Product");
+const Offer = require("./models/Offer");
+const Review = require("./models/Review");
+const Wishlist = require("./models/Wishlist");
+const Notification = require("./models/Notification");
 const app = express();
 const session = require("express-session");
+
 
 app.use(session({
     secret: process.env.SESSION_SECRET || "localbiz-development-secret",
@@ -61,37 +68,33 @@ const wishlistFile = path.join(__dirname, "data", "wishlist.json");
 const notificationsFile = path.join(__dirname, "data", "notifications.json");
 const usersFile = path.join(__dirname, "data", "users.json");
 // Get products from server storage
-app.get("/api/products", (req, res) => {
-    try {
-        const data = fs.readFileSync(productsFile, "utf8");
-        const products = JSON.parse(data);
 
+app.get("/api/products", async (req, res) => {
+    try {
+        const products = await Product.find().sort({ _id: 1 });
         res.json(products);
     } catch (error) {
+        console.error("Product loading error:", error);
+
         res.status(500).json({
             message: "Unable to load products"
         });
     }
 });
-// Get products added by the logged-in business owner
-app.get("/api/my-products", requireLogin, requireBusiness, (req, res) => {
-        if (req.session.user.role !== "business") {
-        return res.status(403).json({
-            message: "Only business owners can view their products."
-        });
-    }
-    try {
-        const products = JSON.parse(
-            fs.readFileSync(productsFile, "utf8")
-        );
 
-        const myProducts = products.filter(function(product) {
-            return product.ownerId === req.session.user.id;
-        });
+// Get products added by the logged-in business owner
+
+app.get("/api/my-products", requireLogin, requireBusiness, async (req, res) => {
+    try {
+    const myProducts = await Product.find({
+    ownerId: req.session.user.id
+}).sort({ _id: 1 });
 
         res.json(myProducts);
 
     } catch (error) {
+        console.error("My products loading error:", error);
+
         res.status(500).json({
             message: "Unable to load your products"
         });
@@ -99,22 +102,14 @@ app.get("/api/my-products", requireLogin, requireBusiness, (req, res) => {
 });
 
 // Update a product owned by the logged-in user
-app.put("/api/my-products/:index", requireLogin, requireBusiness, (req, res) => {
-        if (req.session.user.role !== "business") {
-        return res.status(403).json({
-            message: "Only business owners can edit products."
-        });
-    }
-    try {
-        const products = JSON.parse(
-            fs.readFileSync(productsFile, "utf8")
-        );
 
+app.put("/api/my-products/:index", requireLogin, requireBusiness, async (req, res) => {
+    try {
         const userId = req.session.user.id;
 
-        const myProducts = products
-            .map((product, index) => ({ product, index }))
-            .filter(item => item.product.ownerId === userId);
+        const myProducts = await Product.find({
+            ownerId: userId
+        }).sort({ _id: 1 });
 
         const index = Number(req.params.index);
 
@@ -128,28 +123,22 @@ app.put("/api/my-products/:index", requireLogin, requireBusiness, (req, res) => 
             });
         }
 
-        const updatedProduct = {
-            ...myProducts[index].product,
-            ...req.body,
-            ownerId: userId
-        };
+        const product = myProducts[index];
 
-        if (!updatedProduct.name || !updatedProduct.business) {
+        Object.assign(product, req.body);
+        product.ownerId = userId;
+
+        if (!product.name || !product.business) {
             return res.status(400).json({
                 message: "Product name and business are required"
             });
         }
 
-        products[myProducts[index].index] = updatedProduct;
-
-        fs.writeFileSync(
-            productsFile,
-            JSON.stringify(products, null, 2)
-        );
+        await product.save();
 
         res.json({
             message: "Product updated successfully!",
-            product: updatedProduct
+            product: product
         });
 
     } catch (error) {
@@ -211,57 +200,50 @@ app.delete("/api/my-products/:index", requireLogin, requireBusiness, (req, res) 
     }
 });
 // Get offers from server storage
-app.get("/api/offers", requireLogin, (req, res) => {
+app.get("/api/offers", requireLogin, async (req, res) => {
     try {
-        const data = fs.readFileSync(offersFile, "utf8");
-        const offers = JSON.parse(data);
-
+        const offers = await Offer.find().sort({ _id: 1 });
         res.json(offers);
     } catch (error) {
+        console.error("Offer loading error:", error);
         res.status(500).json({
             message: "Unable to load offers"
         });
     }
 });
 // Get reviews from server storage
-app.get("/api/reviews", requireLogin, (req, res) => {
+app.get("/api/reviews", requireLogin, async (req, res) => {
     try {
-        const data = fs.readFileSync(reviewsFile, "utf8");
-        const reviews = JSON.parse(data);
-
+        const reviews = await Review.find().sort({ _id: 1 });
         res.json(reviews);
+
     } catch (error) {
+        console.error("Review loading error:", error);
+
         res.status(500).json({
             message: "Unable to load reviews"
         });
     }
 });
+
 // Get all notifications
-app.get("/api/notifications", requireLogin, (req, res) => {
+app.get("/api/notifications", requireLogin, async (req, res) => {
     try {
-        const notifications = JSON.parse(
-            fs.readFileSync(notificationsFile, "utf8")
-        );
-
+        const notifications = await Notification.find().sort({ _id: 1 });
         res.json(notifications);
-
     } catch (error) {
+        console.error("Notification loading error:", error);
         res.status(500).json({
             message: "Unable to load notifications"
         });
     }
 });
-// Add a new notification
-app.post("/api/notifications", requireLogin, requireBusiness, (req, res) => {
-    try {
-        const notifications = JSON.parse(
-            fs.readFileSync(notificationsFile, "utf8")
-        );
 
-       const notification = {
-    ...req.body,
-    ownerId: req.session.user.id
-};
+// Add a new notification
+
+app.post("/api/notifications", requireLogin, requireBusiness, async (req, res) => {
+    try {
+        const notification = req.body;
 
         if (!notification || !notification.title || !notification.message) {
             return res.status(400).json({
@@ -269,103 +251,100 @@ app.post("/api/notifications", requireLogin, requireBusiness, (req, res) => {
             });
         }
 
-        notifications.push(notification);
+        const newNotification = new Notification({
+            title: notification.title,
+            message: notification.message,
+            date: notification.date || new Date().toLocaleString(),
+            ownerId: String(req.session.user.id)
+        });
 
-        fs.writeFileSync(
-            notificationsFile,
-            JSON.stringify(notifications, null, 2)
-        );
+        await newNotification.save();
 
         res.status(201).json({
             message: "Notification saved successfully!"
         });
 
     } catch (error) {
+        console.error("Notification saving error:", error);
         res.status(500).json({
             message: "Unable to save notification"
         });
     }
 });
+
 // Clear all notifications
-app.delete("/api/notifications", requireLogin, requireBusiness, (req, res) => {
+
+app.delete("/api/notifications", requireLogin, requireBusiness, async (req, res) => {
     try {
-        fs.writeFileSync(
-            notificationsFile,
-            JSON.stringify([], null, 2)
-        );
+        await Notification.deleteMany({});
 
         res.json({
             message: "All notifications cleared!"
         });
 
     } catch (error) {
+        console.error("Notification deletion error:", error);
         res.status(500).json({
             message: "Unable to clear notifications"
         });
     }
 });
+
 // Get wishlist from server storage
-app.get("/api/wishlist", requireLogin, (req, res) => {
+app.get("/api/wishlist", requireLogin, async (req, res) => {
     try {
-        const data = fs.readFileSync(wishlistFile, "utf8");
-        const wishlist = JSON.parse(data);
+        const userWishlist = await Wishlist.find({
+            userId: String(req.session.user.id)
+        });
 
-       const userWishlist = wishlist.filter(function(item) {
-    return item.userId === req.session.user.id;
-});
+        res.json(userWishlist);
 
-res.json(userWishlist);
     } catch (error) {
+        console.error("Wishlist loading error:", error);
+
         res.status(500).json({
             message: "Unable to load wishlist"
         });
     }
 });
 // Add a product to wishlist
-app.post("/api/wishlist", requireLogin, (req, res) => {
+app.post("/api/wishlist", requireLogin, async (req, res) => {
     try {
-        const wishlist = JSON.parse(
-            fs.readFileSync(wishlistFile, "utf8")
-        );
-
         const product = req.body;
-        product.userId = req.session.user.id;
 
         if (!product || !product.name || !product.business) {
             return res.status(400).json({
                 message: "Invalid product details"
             });
         }
-        product.userId = req.session.user.id;
 
-        wishlist.push(product);
+        const newWishlistItem = new Wishlist({
+            ...product,
+            userId: String(req.session.user.id)
+        });
 
-        fs.writeFileSync(
-            wishlistFile,
-            JSON.stringify(wishlist, null, 2)
-        );
+        await newWishlistItem.save();
 
         res.status(201).json({
             message: "Product added to wishlist!"
         });
 
     } catch (error) {
+        console.error("Wishlist saving error:", error);
+
         res.status(500).json({
             message: "Unable to save wishlist"
         });
     }
 });
 // Remove a product from wishlist
-app.delete("/api/wishlist/:index", requireLogin, (req, res) => {
+app.delete("/api/wishlist/:index", requireLogin, async (req, res) => {
     try {
-        const wishlist = JSON.parse(
-            fs.readFileSync(wishlistFile, "utf8")
-        );
+        const userId = String(req.session.user.id);
 
-        const userId = req.session.user.id;
-        const userWishlist = wishlist
-            .map((item, index) => ({ item, index }))
-            .filter(entry => entry.item.userId === userId);
+        const userWishlist = await Wishlist.find({
+            userId: userId
+        }).sort({ _id: 1 });
 
         const index = Number(req.params.index);
 
@@ -379,30 +358,28 @@ app.delete("/api/wishlist/:index", requireLogin, (req, res) => {
             });
         }
 
-        wishlist.splice(userWishlist[index].index, 1);
+        const item = userWishlist[index];
 
-        fs.writeFileSync(
-            wishlistFile,
-            JSON.stringify(wishlist, null, 2)
-        );
+        await Wishlist.findOneAndDelete({
+            _id: item._id,
+            userId: userId
+        });
 
         res.json({
             message: "Product removed from wishlist!"
         });
 
     } catch (error) {
+        console.error("Wishlist deletion error:", error);
+
         res.status(500).json({
             message: "Unable to remove product"
         });
     }
 });
 // Save a new review
-app.post("/api/reviews", requireLogin, (req, res) => {
+app.post("/api/reviews", requireLogin, async (req, res) => {
     try {
-        const reviews = JSON.parse(
-            fs.readFileSync(reviewsFile, "utf8")
-        );
-
         const newReview = req.body;
 
         if (
@@ -418,38 +395,35 @@ app.post("/api/reviews", requireLogin, (req, res) => {
             });
         }
 
-        reviews.push(newReview);
+        const review = new Review({
+            ...newReview,
+            userId: req.session.user.id
+        });
 
-        fs.writeFileSync(
-            reviewsFile,
-            JSON.stringify(reviews, null, 2)
-        );
+        await review.save();
 
         res.status(201).json({
             message: "Review saved successfully!",
-            review: newReview
+            review: review
         });
 
     } catch (error) {
+        console.error("Review saving error:", error);
+
         res.status(500).json({
             message: "Unable to save review"
         });
     }
 });
 // Save a new offer
-app.post("/api/offers", requireLogin, requireBusiness, (req, res) => {
+app.post("/api/offers", requireLogin, requireBusiness, async (req, res) => {
     try {
-        const offers = JSON.parse(
-            fs.readFileSync(offersFile, "utf8")
-        );
-
-        const newOffer = {
-    ...req.body,
-    ownerId: req.session.user.id
-};
+        const newOffer = new Offer({
+            ...req.body,
+            ownerId: req.session.user.id
+        });
 
         if (
-            !newOffer ||
             !newOffer.business ||
             !newOffer.title ||
             !newOffer.description
@@ -459,12 +433,7 @@ app.post("/api/offers", requireLogin, requireBusiness, (req, res) => {
             });
         }
 
-        offers.push(newOffer);
-
-        fs.writeFileSync(
-            offersFile,
-            JSON.stringify(offers, null, 2)
-        );
+        await newOffer.save();
 
         res.status(201).json({
             message: "Offer saved successfully!",
@@ -472,18 +441,17 @@ app.post("/api/offers", requireLogin, requireBusiness, (req, res) => {
         });
 
     } catch (error) {
+        console.error("Offer saving error:", error);
+
         res.status(500).json({
             message: "Unable to save offer"
         });
     }
 });
 // Delete an offer
-app.delete("/api/offers/:index", requireLogin, requireBusiness, (req, res) => {
+app.delete("/api/offers/:index", requireLogin, requireBusiness, async (req, res) => {
     try {
-        const offers = JSON.parse(
-            fs.readFileSync(offersFile, "utf8")
-        );
-
+        const offers = await Offer.find().sort({ _id: 1 });
         const index = Number(req.params.index);
 
         if (
@@ -495,57 +463,48 @@ app.delete("/api/offers/:index", requireLogin, requireBusiness, (req, res) => {
                 message: "Offer not found"
             });
         }
-        if (offers[index].ownerId !== req.session.user.id) {
-    return res.status(403).json({
-        message: "You can only delete your own offers."
-    });
-}
 
-        offers.splice(index, 1);
+        const offer = offers[index];
 
-        fs.writeFileSync(
-            offersFile,
-            JSON.stringify(offers, null, 2)
-        );
+        if (String(offer.ownerId) !== String(req.session.user.id)) {
+            return res.status(403).json({
+                message: "You can only delete your own offers."
+            });
+        }
+
+        await Offer.findByIdAndDelete(offer._id);
 
         res.json({
             message: "Offer deleted successfully!"
         });
 
     } catch (error) {
+        console.error("Offer deletion error:", error);
+
         res.status(500).json({
             message: "Unable to delete offer"
         });
     }
 });
-app.post("/api/products", requireLogin, requireBusiness, (req, res) => {
-        if (req.session.user.role !== "business") {
-        return res.status(403).json({
-            message: "Only business owners can add products."
-        });
-    }
+
+app.post("/api/products", requireLogin, requireBusiness, async (req, res) => {
+    console.log("Add Product API reached");
     try {
-        const products = JSON.parse(
-            fs.readFileSync(productsFile, "utf8")
-        );
+        const newProduct = new Product({
+            ...req.body,
+            ownerId: req.session.user.id
+        });
 
-       const newProduct = {
-    ...req.body,
-    ownerId: req.session.user.id
-};
-
-        if (!newProduct || !newProduct.name || !newProduct.business) {
+        if (!newProduct.name || !newProduct.business) {
             return res.status(400).json({
                 message: "Product name and business are required"
             });
         }
 
-        products.push(newProduct);
-
-        fs.writeFileSync(
-            productsFile,
-            JSON.stringify(products, null, 2)
-        );
+        await newProduct.save();
+        console.log("Saved product ID:", newProduct._id);
+console.log("Database:", mongoose.connection.name);
+console.log("Collection:", Product.collection.name);
 
         res.status(201).json({
             message: "Product saved successfully!",
@@ -553,11 +512,14 @@ app.post("/api/products", requireLogin, requireBusiness, (req, res) => {
         });
 
     } catch (error) {
+        console.error("Product saving error:", error);
+
         res.status(500).json({
             message: "Unable to save product"
         });
     }
 });
+
 // Register a new user
 app.post("/api/register", async (req, res) => {
     try {
@@ -731,6 +693,15 @@ app.get("/api/me", (req, res) => {
         user: req.session.user
     });
 });
-app.listen(PORT, function () {
-    console.log(`LocalBiz server running at http://localhost:${PORT}`);
-});
+mongoose.connect(process.env.MONGODB_URI)
+    .then(function () {
+        console.log("MongoDB connected successfully!");
+        console.log("Connected database:", mongoose.connection.name);
+
+        app.listen(PORT, function () {
+            console.log(`LocalBiz server running at http://localhost:${PORT}`);
+        });
+    })
+    .catch(function (error) {
+        console.error("MongoDB connection failed:", error.message);
+    });
