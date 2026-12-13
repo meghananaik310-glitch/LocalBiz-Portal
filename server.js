@@ -230,7 +230,7 @@ app.get("/api/offers", async (req, res) => {
     }
 });
 // Get reviews from server storage
-app.get("/api/reviews", requireLogin, async (req, res) => {
+app.get("/api/reviews", async (req, res) => {
     try {
         const reviews = await Review.find().sort({ _id: 1 });
         res.json(reviews);
@@ -243,7 +243,6 @@ app.get("/api/reviews", requireLogin, async (req, res) => {
         });
     }
 });
-
 // Get all notifications
 app.get("/api/notifications", requireLogin, async (req, res) => {
     try {
