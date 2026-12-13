@@ -1,6 +1,5 @@
 const totalProductsElement = document.getElementById("totalProducts");
 const totalBusinessesElement = document.getElementById("totalBusinesses");
-const totalWishlistElement = document.getElementById("totalWishlist");
 const totalOffersElement = document.getElementById("totalOffers");
 const totalReviewsElement = document.getElementById("totalReviews");
 const categoryAnalyticsElement =
@@ -122,16 +121,13 @@ function displayBusinessAnalytics(products) {
 async function displayAnalytics() {
     try {
         // Get all data from backend
-        const [productsResponse, wishlistResponse,
-               offersResponse, reviewsResponse] = await Promise.all([
-            fetch("/api/products"),
-            fetch("/api/wishlist"),
-            fetch("/api/offers"),
-            fetch("/api/reviews")
-        ]);
-
+       const [productsResponse, offersResponse, reviewsResponse] =
+    await Promise.all([
+        fetch("/api/products"),
+        fetch("/api/offers"),
+        fetch("/api/reviews")
+    ]);
         if (!productsResponse.ok ||
-            !wishlistResponse.ok ||
             !offersResponse.ok ||
             !reviewsResponse.ok) {
             throw new Error("Could not load dashboard data");
@@ -140,7 +136,7 @@ async function displayAnalytics() {
         const savedProducts = (await productsResponse.json())
             .filter(isValidProduct);
 
-        const wishlist = await wishlistResponse.json();
+        
         const offers = await offersResponse.json();
         const reviews = await reviewsResponse.json();
 
@@ -173,7 +169,7 @@ async function displayAnalytics() {
 
         totalProductsElement.textContent = String(allProducts.length);
         totalBusinessesElement.textContent = String(businesses.size);
-        totalWishlistElement.textContent = String(wishlist.length);
+    
         totalOffersElement.textContent = String(offers.length);
         totalReviewsElement.textContent = String(reviews.length);
 

@@ -5,6 +5,11 @@ const offerSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    productId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Product",
+    default: null
+},
     title: {
         type: String,
         required: true

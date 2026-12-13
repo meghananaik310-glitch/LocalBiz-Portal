@@ -1,0 +1,495 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #263445;
+}
+
+.business-layout {
+    display: flex;
+    min-height: 100vh;
+}
+/* Sidebar */
+.business-sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: #123b65;
+    color: white;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    overflow-y: auto;
+}
+.business-sidebar h2 {
+    font-size: 27px;
+    margin-bottom: 6px;
+}
+
+.sidebar-subtitle {
+    color: #c6d8ec;
+    margin-bottom: 35px;
+}
+
+.business-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.business-sidebar nav a {
+    color: white;
+    text-decoration: none;
+    padding: 13px 12px;
+    border-radius: 7px;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.business-sidebar nav a:hover {
+    background: #245783;
+}
+
+#logoutButton {
+    margin-top: auto;
+    background: #e74c3c;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+/* Main area */
+.business-main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+}
+
+.business-topbar {
+    background: white;
+    padding: 22px 25px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 28px;
+    position: relative;
+z-index: 1000;
+}
+
+.business-topbar h1 {
+    color: #123b65;
+    margin-bottom: 8px;
+}
+
+.notification-link {
+    text-decoration: none;
+    color: #123b65;
+    font-weight: bold;
+}
+
+/* Sections */
+.dashboard-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    scroll-margin-top: 20px;
+}
+
+.dashboard-section h2 {
+    color: #123b65;
+    margin-bottom: 20px;
+}
+
+.dashboard-section h3 {
+    margin: 20px 0 12px;
+}
+
+/* Statistics */
+.business-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.stat-card {
+    background: #edf4fb;
+    border-left: 5px solid #147d64;
+    padding: 22px;
+    border-radius: 9px;
+}
+
+.stat-card h3 {
+    font-size: 15px;
+    color: #526477;
+    margin: 0 0 14px;
+}
+
+.stat-card p {
+    font-size: 28px;
+    font-weight: bold;
+    color: #123b65;
+}
+
+/* Forms */
+.dashboard-form {
+    max-width: 650px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.dashboard-form label {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.dashboard-form input,
+.dashboard-form select,
+.dashboard-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd5df;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+.dashboard-form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.dashboard-form button {
+    background: #147d64;
+    color: white;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 10px;
+}
+
+.dashboard-form button:hover {
+    background: #0e654f;
+}
+
+/* Product, offer and review cards */
+#myProductsContainer,
+#offersList,
+#businessReviews,
+#businessNotifications {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+#myProductsContainer > div,
+#offersList > div,
+#businessReviews > div,
+#businessNotifications > div {
+    background: #f8fafc;
+    border: 1px solid #e1e7ee;
+    border-radius: 9px;
+    padding: 18px;
+}
+
+#myProductsContainer button,
+#offersList button {
+    padding: 9px 14px;
+    margin: 8px 5px 0 0;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #147d64;
+    color: white;
+}
+
+#imagePreview img,
+.my-product-image {
+    max-width: 160px;
+    max-height: 140px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+/* Analytics */
+.category-stat {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px;
+    margin-bottom: 9px;
+    background: #edf4fb;
+    border-radius: 7px;
+}
+
+#categoryChart {
+    max-width: 750px;
+    max-height: 350px;
+}
+
+.business-main footer {
+    text-align: center;
+    padding: 20px;
+    color: #667788;
+}
+
+/* Responsive */
+@media (max-width: 950px) {
+    .business-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .business-layout {
+        flex-direction: column;
+    }
+
+    .business-sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        height: auto;
+        position: relative;
+    }
+
+    .business-sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #logoutButton {
+        margin-top: 20px;
+    }
+
+    .business-main {
+        padding: 15px;
+    }
+
+    .business-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 420px) {
+    .business-stats {
+        grid-template-columns: 1fr;
+    }
+}
+/* Business Dashboard Header */
+.business-topbar {
+    background: white;
+    padding: 22px 25px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1000;
+}
+
+.business-brand h2 {
+    color: #123b65;
+    margin: 0;
+    font-size: 25px;
+}
+
+.business-brand span {
+    color: #147d64;
+    font-size: 13px;
+}
+
+.business-heading h1 {
+    color: #123b65;
+    margin-bottom: 5px;
+}
+
+.business-heading p {
+    margin-top: 5px;
+}
+
+.business-profile {
+    position: relative;
+}
+
+.business-profile button {
+    background: #123b65;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.business-profile button:hover {
+    background: #147d64;
+}
+
+.business-profile #profileDropdown {
+    display: none;
+    position: absolute;
+    top: 50px;
+    right: 0;
+    min-width: 190px;
+    padding: 15px;
+    background: white;
+    color: #123b65;
+    border-radius: 10px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.18);
+    z-index: 9999;
+}
+
+.business-profile #profileDropdown span {
+    display: block;
+    color: #123b65;
+    font-weight: 600;
+}
+
+/* =================================
+   LOCALBIZ SIDEBAR DESIGN
+================================= */
+
+.business-sidebar {
+    background: linear-gradient(180deg, #092e5b, #061f43);
+    color: white;
+    width: 250px;
+    min-width: 250px;
+    min-height: 100vh;
+    padding: 20px 13px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+/* Logo and Branding */
+.sidebar-brand {
+    text-align: center;
+    padding: 8px 5px 25px;
+}
+
+.sidebar-logo-icon {
+    font-size: 42px;
+    margin-bottom: 5px;
+}
+
+.sidebar-brand h2 {
+    color: white;
+    font-size: 29px;
+    margin: 0;
+    font-weight: 800;
+}
+
+.sidebar-brand h2 span {
+    color: #20d68b;
+}
+
+.sidebar-subtitle {
+    color: white;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* Sidebar Navigation */
+.business-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.business-sidebar nav a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 13px 12px;
+    border-radius: 9px;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.business-sidebar nav a:hover {
+    background: #1474d4;
+    color: white;
+}
+
+/* Promotional Section */
+.sidebar-promo {
+    margin-top: auto;
+    margin-bottom: 20px;
+    min-height: 210px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 13px;
+    padding: 15px 8px;
+    text-align: center;
+    background: linear-gradient(180deg, #123d70, #08274e);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.sidebar-promo-text h3 {
+    color: white;
+    font-size: 17px;
+    margin: 5px 0;
+}
+
+.sidebar-promo-art {
+    font-size: 85px;
+    padding: 10px 0;
+}
+
+/* Sidebar Logout */
+.business-sidebar > #logoutButton {
+    width: 100%;
+    padding: 13px;
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.business-sidebar > #logoutButton:hover {
+    background: #c0392b;
+}
+
+/* Mobile Responsive */
+@media (max-width: 700px) {
+    .business-sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+    }
+
+    .sidebar-promo {
+        min-height: 150px;
+        margin-top: 20px;
+    }
+}

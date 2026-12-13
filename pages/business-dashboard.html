@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Dashboard - LocalBiz</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="business-dashboard.css">
+</head>
+<body>
+
+    <div class="business-layout">
+
+      
+<!-- Sidebar -->
+<aside class="business-sidebar">
+
+    <!-- LocalBiz Branding -->
+    <div class="sidebar-brand">
+        <div class="sidebar-logo-icon">🏪</div>
+        <h2>Local<span>Biz</span></h2>
+        <p class="sidebar-subtitle">Grow Your Business</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#overview">▦ Dashboard Overview</a>
+        <a href="#myProducts">▣ My Products</a>
+        <a href="#addProduct">＋ Add Product</a>
+        <a href="#offers">◆ Manage Offers</a>
+        <a href="#reviews">★ Customer Reviews</a>
+        <a href="#analytics">▥ Business Analytics</a>
+    </nav>
+
+    <!-- Promotional Section -->
+    <div class="sidebar-promo">
+        <div class="sidebar-promo-text">
+            <h3>Grow Local,</h3>
+            <h3>Grow Together</h3>
+        </div>
+
+        <div class="sidebar-promo-art">
+            🏬
+        </div>
+    </div>
+
+    <!-- Logout -->
+    <button type="button" id="logoutButton">Logout</button>
+
+</aside>
+
+        <!-- Main Content -->
+        <main class="business-main">
+<header class="business-topbar">
+
+    <div class="business-brand">
+        <h2>LocalBiz</h2>
+        <span>Business Portal</span>
+    </div>
+
+    <div class="business-heading">
+        <h1>Business Dashboard</h1>
+        <p>Welcome, <span id="businessUserName">Business Owner</span>!</p>
+    </div>
+
+    <div class="business-profile">
+        <button type="button" id="profileButton">
+            👤 Profile ▾
+        </button>
+
+      <div id="profileDropdown" class="profile-dropdown">
+
+    <span id="businessProfileName">Business Owner</span>
+
+    <hr>
+
+    <button type="button" id="businessProfileLogout">
+        Logout
+    </button>
+
+</div>
+    </div>
+
+</header>
+
+            <!-- Overview -->
+            <section id="overview" class="dashboard-section">
+                <h2>Dashboard Overview</h2>
+
+                <div class="business-stats">
+                    <div class="stat-card">
+                        <h3>My Products</h3>
+                        <p id="totalProducts">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>My Offers</h3>
+                        <p id="totalOffers">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Customer Reviews</h3>
+                        <p id="totalReviews">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Average Rating</h3>
+                        <p id="averageRating">0 ⭐</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- My Products -->
+            <section id="myProducts" class="dashboard-section">
+                <h2>My Products</h2>
+                <p>View, edit and delete your products.</p>
+
+                <div id="myProductsContainer">
+                    <p>Loading your products...</p>
+                </div>
+            </section>
+
+            <!-- Add Product -->
+            <section id="addProduct" class="dashboard-section">
+                <h2>Add New Product</h2>
+
+                <form id="productForm" class="dashboard-form">
+
+                    <label for="businessName">Business Name</label>
+                    <input type="text" id="businessName" required>
+
+                    <label for="businessLocation">Business Location</label>
+                    <input type="text" id="businessLocation"
+                           placeholder="Enter your city or area" required>
+
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" required>
+
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription"
+                              placeholder="Describe your product"></textarea>
+
+                    <label for="productCategory">Category</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="grocery">Vegetables & Groceries</option>
+                        <option value="beauty">Beauty & Makeup</option>
+                        <option value="fashion">Clothing & Fashion</option>
+                        <option value="food">Bakery & Food</option>
+                    </select>
+
+                    <label for="productPrice">Price (₹)</label>
+                    <input type="number" id="productPrice"
+                           min="0.01" step="0.01" required>
+
+                    <label for="productImage">Product Image</label>
+                    <input type="file" id="productImage" accept="image/*">
+
+                    <div id="imagePreview"></div>
+
+                    <button type="submit">Add Product</button>
+                </form>
+            </section>
+
+            <!-- Offers -->
+            <section id="offers" class="dashboard-section">
+                <h2>Create Special Offer</h2>
+
+                <form id="offerForm" class="dashboard-form">
+
+                    <label for="offerTitle">Offer Title</label>
+                 <label for="offerProduct">Select Product</label>
+<select id="offerProduct" required>
+    <option value="">Choose your product</option>
+</select>
+                    <input type="text" id="offerTitle" required>
+
+                    <label for="discount">Discount Percentage (%)</label>
+                    <input type="number" id="discount"
+                           min="1" max="100" required>
+
+                    <label for="offerDescription">Offer Description</label>
+                    <textarea id="offerDescription" required></textarea>
+
+                    <label for="expiryDate">Expiry Date</label>
+                    <input type="date" id="expiryDate" required>
+
+                    <button type="submit">Create Offer</button>
+                </form>
+
+                <h3>My Offers</h3>
+                <div id="offersList">
+                    <p>Loading offers...</p>
+                </div>
+            </section>
+
+            <!-- Reviews -->
+            <section id="reviews" class="dashboard-section">
+                <h2>Customer Reviews</h2>
+                <div id="businessReviews">
+                    <p>Loading customer reviews...</p>
+                </div>
+            </section>
+
+            <!-- Analytics -->
+            <section id="analytics" class="dashboard-section">
+                <h2>Business Analytics</h2>
+
+                <h3>Popular Product Categories</h3>
+                <div id="categoryAnalytics"></div>
+
+                <h3>Most Reviewed Products</h3>
+                <div id="mostReviewedProducts"></div>
+
+                <h3>Product Category Chart</h3>
+                <canvas id="categoryChart"></canvas>
+            </section>
+
+          
+            <footer>
+                <p>© 2026 LocalBiz | Business Dashboard</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="business-dashboard.js"></script>
+
+</body>
+</html>

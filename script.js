@@ -4,6 +4,8 @@ const searchButton = document.getElementById("searchButton");
 const productsContainer = document.getElementById("productContainer");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const noResults = document.getElementById("noResults");
+// Store customer reviews
+let allReviews = [];
 
 const productForm = document.getElementById("productForm");
 const formMessage = document.getElementById("formMessage");
@@ -22,36 +24,7 @@ productImage.addEventListener("change", function () {
 });
 
 // Products that come with the website
-const sampleProducts = [
-    {
-        name: "Fresh Vegetables",
-        business: "Local Grocery Store",
-        description: "Fresh products from your local market.",
-        category: "grocery",
-        image: "images/vegetables.jpg"
-    },
-    {
-        name: "Beauty Essentials",
-        business: "Local Beauty Shop",
-        description: "Explore everyday beauty products.",
-        category: "beauty",
-        image: "images/beauty.jpeg"
-    },
-    {
-        name: "Fashion Collection",
-        business: "Local Clothing Store",
-        description: "Discover styles from local sellers.",
-        category: "fashion",
-        image: "images/fashion.jpeg"
-    },
-    {
-        name: "Fresh Bakery Cake",
-        business: "Local Bakery",
-        description: "Discover delicious bakery products.",
-        category: "food",
-        image: "images/cake.jpeg"
-    }
-];
+
 
 // Load products saved in the browser
 function loadSavedProducts() {
@@ -134,72 +107,6 @@ image.style.objectFit = "cover";
 image.style.borderRadius = "10px";
 
 card.appendChild(image);
-
-    // Add product to wishlist button
-const wishlistButton = document.createElement("button");
-
-wishlistButton.textContent = "♡ Add to Wishlist";
-wishlistButton.type = "button";
-wishlistButton.addEventListener("click", async function () {
-    try {
-        // Get the current wishlist from the backend
-        const getResponse = await fetch("/api/wishlist");
-
-       if (getResponse.status === 401) {
-    alert("Please login to add products to your wishlist.");
-    window.location.href = "/pages/login.html";
-    return;
-}
-
-if (!getResponse.ok) {
-    throw new Error("Could not load wishlist");
-}
-        const wishlist = await getResponse.json();
-
-        // Check whether the product is already added
-        const alreadyAdded = wishlist.some(function(item) {
-            return item.name === product.name &&
-                   item.business === product.business;
-        });
-
-        if (alreadyAdded) {
-            alert("Product is already in your wishlist!");
-            return;
-        }
-
-        // Add product to the backend
-        const response = await fetch("/api/wishlist", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-    name: product.name,
-    business: product.business,
-    category: product.category,
-    price: product.price || 0
-})
-        });
-
-      if (response.status === 401) {
-    alert("Please login to add products to your wishlist.");
-    window.location.href = "/pages/login.html";
-    return;
-}
-
-if (!response.ok) {
-    throw new Error("Could not add product");
-}
-        displayRecommendations();
-
-        alert("Product added to wishlist!");
-
-    } catch (error) {
-        console.error("Wishlist error:", error);
-        alert("Could not add product to wishlist. Please try again.");
-    }
-});
-card.appendChild(wishlistButton);
 
    if (typeof product.price === "number") {
     const price = document.createElement("p");
@@ -313,79 +220,126 @@ if (savedProducts.includes(product)) {
 
     card.appendChild(editButton);
 }
+
+// Display average rating and total reviews
+const productReviews = allReviews.filter(function(review) {
+    return review.product === product.name;
+});
+
+const ratingSection = document.createElement("div");
+
+if (productReviews.length > 0) {
+    const totalRating = productReviews.reduce(function(total, review) {
+        return total + Number(review.rating);
+    }, 0);
+
+    const averageRating = totalRating / productReviews.length;
+    const stars = "★".repeat(Math.round(averageRating)) +
+                  "☆".repeat(5 - Math.round(averageRating));
+
+    const ratingText = document.createElement("p");
+    ratingText.textContent =
+        stars + " " + averageRating.toFixed(1) + "/5";
+
+    ratingText.style.color = "#d69e16";
+
+    const reviewCount = document.createElement("p");
+    reviewCount.textContent =
+        productReviews.length + " customer review(s)";
+
+    ratingSection.append(ratingText, reviewCount);
+
+} else {
+    const noRating = document.createElement("p");
+    noRating.textContent = "No reviews yet";
+    ratingSection.appendChild(noRating);
+}
+
+card.appendChild(ratingSection);
+
+// View Reviews button
+const viewReviewsButton = document.createElement("button");
+
+viewReviewsButton.textContent = "View Reviews";
+viewReviewsButton.type = "button";
+
+viewReviewsButton.addEventListener("click", function() {
+    if (productReviews.length === 0) {
+        alert("No reviews available for this product.");
+        return;
+    }
+
+    const reviewDetails = productReviews.map(function(review) {
+        return "Rating: " + review.rating + "/5\n" +
+               "Review: " + review.text;
+    });
+
+    alert(reviewDetails.join("\n\n"));
+});
+
+card.appendChild(viewReviewsButton);
+
+// Write Review button
+const reviewButton = document.createElement("button");
+
+reviewButton.textContent = "Write Review";
+reviewButton.type = "button";
+
+reviewButton.addEventListener("click", async function () {
+    const ratingInput = prompt("Enter your rating (1 to 5):");
+
+    if (ratingInput === null) return;
+
+    const rating = Number(ratingInput);
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        alert("Please enter a rating from 1 to 5.");
+        return;
+    }
+
+    const reviewText = prompt("Write your review:");
+
+    if (reviewText === null || reviewText.trim() === "") {
+        alert("Please enter your review.");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/reviews", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                product: product.name,
+                text: reviewText.trim(),
+                rating: rating
+            })
+        });
+
+        if (response.status === 401) {
+            alert("Please login first.");
+            window.location.href = "/pages/login.html";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Could not save review.");
+        }
+
+        alert("Review submitted successfully!");
+
+    } catch (error) {
+        console.error("Review error:", error);
+        alert("Could not submit review. Please try again.");
+    }
+});
+
+card.appendChild(reviewButton);
+
     return card;
 }
 
-// Display product recommendations
-function displayRecommendations() {
-    const recommendedContainer =
-        document.getElementById("recommendedProducts");
-
-    if (!recommendedContainer) return;
-
-    let wishlist = [];
-
-    try {
-        wishlist =
-            JSON.parse(localStorage.getItem("wishlist")) || [];
-    } catch (error) {
-        wishlist = [];
-    }
-
-    recommendedContainer.replaceChildren();
-
-    if (wishlist.length === 0) {
-        recommendedContainer.textContent =
-            "Add products to your wishlist to get recommendations.";
-        return;
-    }
-
-    // Count wishlist categories
-    const categoryCounts = {};
-
-    wishlist.forEach(function(item) {
-        if (item.category) {
-            categoryCounts[item.category] =
-                (categoryCounts[item.category] || 0) + 1;
-        }
-    });
-
-    // Get all available products
-    const allProducts = [...sampleProducts, ...savedProducts];
-
-    // Avoid recommending products already in wishlist
-    const wishlistItems = new Set(
-        wishlist.map(function(item) {
-            return item.name + "::" + item.business;
-        })
-    );
-
-    // Find products in preferred categories
-    const recommendations = allProducts
-        .filter(function(product) {
-            return categoryCounts[product.category] &&
-                !wishlistItems.has(
-                    product.name + "::" + product.business
-                );
-        })
-        .sort(function(a, b) {
-            return (categoryCounts[b.category] || 0) -
-                   (categoryCounts[a.category] || 0);
-        })
-        .slice(0, 4);
-
-    if (recommendations.length === 0) {
-        recommendedContainer.textContent =
-            "No more products available in your preferred categories.";
-        return;
-    }
-
-    recommendations.forEach(function(product) {
-        recommendedContainer.appendChild(
-            createProductCard(product)
-        );
-    });
-}
 
 async function loadProductsFromBackend() {
     try {
@@ -404,19 +358,16 @@ async function loadProductsFromBackend() {
     }
 }
 // Display sample and saved products
+// Display products from MongoDB
 function displayProducts() {
     productsContainer.replaceChildren();
 
-    const allProducts = [...sampleProducts, ...savedProducts];
-
-    allProducts.forEach(function(product) {
+    savedProducts.forEach(function(product) {
         productsContainer.appendChild(createProductCard(product));
     });
 
     filterProducts();
-    displayRecommendations();
 }
-
 // Search and category filtering
 function filterProducts() {
     const searchText = searchInput.value.toLowerCase().trim();
@@ -466,6 +417,103 @@ async function loadProductsFromServer() {
 
     } catch (error) {
         console.error("Error loading products:", error);
+    }
+}
+
+async function loadReviewsFromServer() {
+    try {
+        const response = await fetch("/api/reviews");
+
+        if (!response.ok) {
+            throw new Error("Unable to load reviews");
+        }
+
+        allReviews = await response.json();
+
+        console.log("Reviews loaded:", allReviews);
+
+    } catch (error) {
+        console.error("Error loading reviews:", error);
+    }
+}
+
+
+// Load public offers from the backend
+async function loadPublicOffers() {
+    const container = document.getElementById("publicOffersContainer");
+
+    try {
+        const response = await fetch("/api/offers");
+
+        if (!response.ok) {
+            throw new Error("Unable to load offers");
+        }
+
+        const offers = await response.json();
+        container.replaceChildren();
+
+        if (offers.length === 0) {
+            container.textContent = "No offers available right now.";
+            return;
+        }
+
+        offers.forEach(function(offer) {
+            const card = document.createElement("div");
+            card.className = "public-offer-card";
+
+            if (offer.productImage) {
+                const image = document.createElement("img");
+                image.src = offer.productImage;
+                image.alt = offer.productName || "Offer product";
+                image.className = "public-offer-image";
+                card.appendChild(image);
+            }
+
+            const heading = document.createElement("h3");
+            heading.textContent = offer.title;
+
+            const discount = document.createElement("p");
+            discount.textContent = offer.discount + "% OFF";
+
+            const product = document.createElement("p");
+            product.textContent = "Product: " + (offer.productName || "Product");
+
+            const business = document.createElement("p");
+            business.textContent = "Business: " + (offer.business || "");
+
+            const location = document.createElement("p");
+            location.textContent = "Location: " + (offer.location || "Not specified");
+
+            card.append(heading, discount, product, business, location);
+
+            if (offer.originalPrice != null && offer.offerPrice != null) {
+                const oldPrice = document.createElement("p");
+                oldPrice.textContent = "Original Price: ₹" +
+                    Number(offer.originalPrice).toFixed(2);
+                oldPrice.className = "original-price";
+
+                const newPrice = document.createElement("p");
+                newPrice.textContent = "Offer Price: ₹" +
+                    Number(offer.offerPrice).toFixed(2);
+                newPrice.className = "offer-price";
+
+                card.append(oldPrice, newPrice);
+            }
+
+            const description = document.createElement("p");
+            description.textContent = offer.description || "";
+
+            const expiry = document.createElement("p");
+            expiry.textContent = "Valid Until: " +
+                (offer.expiryDate || "Not specified");
+
+            card.append(description, expiry);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Public offers error:", error);
+        container.textContent = "Unable to load offers right now.";
     }
 }
 
@@ -614,5 +662,71 @@ if (imageFile) {
 }
 
 });
-loadProductsFromBackend();
-loadProductsFromServer();
+
+(async function() {
+    await loadReviewsFromServer();
+
+    loadProductsFromBackend();
+    loadProductsFromServer();
+
+    loadPublicOffers();
+})();
+
+// Homepage Profile and Logout functionality
+
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const profileButton = document.getElementById("profileButton");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const loginLink = document.getElementById("loginLink");
+    const logoutButton = document.getElementById("logoutButton");
+
+    // Check login status
+    try {
+        const response = await fetch("/api/me");
+        
+        if (response.ok) {
+            const data = await response.json();
+
+            loginLink.style.display = "none";
+            logoutButton.style.display = "block";
+
+            profileButton.textContent = "👤 " + data.user.name + " ▾";
+        } else {
+            loginLink.style.display = "block";
+            logoutButton.style.display = "none";
+
+            profileButton.textContent = "👤 Profile ▾";
+        }
+
+    } catch (error) {
+        console.error("Login status error:", error);
+    }
+
+    // Open and close profile dropdown
+    profileButton.addEventListener("click", function () {
+        profileDropdown.style.display =
+            profileDropdown.style.display === "block" ? "none" : "block";
+    });
+
+    // Logout
+    logoutButton.addEventListener("click", async function () {
+        try {
+            const response = await fetch("/api/logout", {
+                method: "POST"
+            });
+
+            if (response.ok) {
+                alert("Logged out successfully!");
+                window.location.href = "/index.html";
+            } else {
+                alert("Logout failed. Please try again.");
+            }
+
+        } catch (error) {
+            console.error("Logout error:", error);
+            alert("Something went wrong during logout.");
+        }
+    });
+
+});

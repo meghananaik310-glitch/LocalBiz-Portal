@@ -6,7 +6,6 @@ const mongoose = require("mongoose");
 const Product = require("./models/Product");
 const Offer = require("./models/Offer");
 const Review = require("./models/Review");
-const Wishlist = require("./models/Wishlist");
 const Notification = require("./models/Notification");
 const app = express();
 const session = require("express-session");
@@ -64,7 +63,6 @@ const scrypt = promisify(crypto.scrypt);
 const productsFile = path.join(__dirname, "data", "products.json");
 const offersFile = path.join(__dirname, "data", "offers.json");
 const reviewsFile = path.join(__dirname, "data", "reviews.json");
-const wishlistFile = path.join(__dirname, "data", "wishlist.json");
 const notificationsFile = path.join(__dirname, "data", "notifications.json");
 const usersFile = path.join(__dirname, "data", "users.json");
 // Get products from server storage
@@ -151,22 +149,13 @@ app.put("/api/my-products/:index", requireLogin, requireBusiness, async (req, re
 });
 
 // Delete a product owned by the logged-in user
-app.delete("/api/my-products/:index", requireLogin, requireBusiness, (req, res) => {
-        if (req.session.user.role !== "business") {
-        return res.status(403).json({
-            message: "Only business owners can delete products."
-        });
-    }
+app.delete("/api/my-products/:index", requireLogin, requireBusiness, async (req, res) => {
     try {
-        const products = JSON.parse(
-            fs.readFileSync(productsFile, "utf8")
-        );
+        const userId = String(req.session.user.id);
 
-        const userId = req.session.user.id;
-
-        const myProducts = products
-            .map((product, index) => ({ product, index }))
-            .filter(item => item.product.ownerId === userId);
+        const myProducts = await Product.find({
+            ownerId: userId
+        }).sort({ _id: 1 });
 
         const index = Number(req.params.index);
 
@@ -180,12 +169,9 @@ app.delete("/api/my-products/:index", requireLogin, requireBusiness, (req, res) 
             });
         }
 
-        products.splice(myProducts[index].index, 1);
+        const product = myProducts[index];
 
-        fs.writeFileSync(
-            productsFile,
-            JSON.stringify(products, null, 2)
-        );
+        await Product.findByIdAndDelete(product._id);
 
         res.json({
             message: "Product deleted successfully!"
@@ -199,13 +185,45 @@ app.delete("/api/my-products/:index", requireLogin, requireBusiness, (req, res) 
         });
     }
 });
-// Get offers from server storage
-app.get("/api/offers", requireLogin, async (req, res) => {
+
+// Get offers with linked product details
+app.get("/api/offers", async (req, res) => {
     try {
-        const offers = await Offer.find().sort({ _id: 1 });
-        res.json(offers);
+        const offers = await Offer.find().sort({ _id: 1 }).lean();
+
+        const offersWithProducts = await Promise.all(
+            offers.map(async (offer) => {
+                if (!offer.productId) {
+                    return offer;
+                }
+
+                const product = await Product.findById(offer.productId).lean();
+
+                if (!product) {
+                    return offer;
+                }
+
+                const originalPrice = Number(product.price);
+                const discount = Number(offer.discount);
+
+                return {
+                    ...offer,
+                    productName: product.name,
+                    productImage: product.image,
+                    location: product.location,
+                    originalPrice,
+                    offerPrice: Number(
+                        (originalPrice * (1 - discount / 100)).toFixed(2)
+                    )
+                };
+            })
+        );
+
+        res.json(offersWithProducts);
+
     } catch (error) {
         console.error("Offer loading error:", error);
+
         res.status(500).json({
             message: "Unable to load offers"
         });
@@ -290,93 +308,7 @@ app.delete("/api/notifications", requireLogin, requireBusiness, async (req, res)
     }
 });
 
-// Get wishlist from server storage
-app.get("/api/wishlist", requireLogin, async (req, res) => {
-    try {
-        const userWishlist = await Wishlist.find({
-            userId: String(req.session.user.id)
-        });
 
-        res.json(userWishlist);
-
-    } catch (error) {
-        console.error("Wishlist loading error:", error);
-
-        res.status(500).json({
-            message: "Unable to load wishlist"
-        });
-    }
-});
-// Add a product to wishlist
-app.post("/api/wishlist", requireLogin, async (req, res) => {
-    try {
-        const product = req.body;
-
-        if (!product || !product.name || !product.business) {
-            return res.status(400).json({
-                message: "Invalid product details"
-            });
-        }
-
-        const newWishlistItem = new Wishlist({
-            ...product,
-            userId: String(req.session.user.id)
-        });
-
-        await newWishlistItem.save();
-
-        res.status(201).json({
-            message: "Product added to wishlist!"
-        });
-
-    } catch (error) {
-        console.error("Wishlist saving error:", error);
-
-        res.status(500).json({
-            message: "Unable to save wishlist"
-        });
-    }
-});
-// Remove a product from wishlist
-app.delete("/api/wishlist/:index", requireLogin, async (req, res) => {
-    try {
-        const userId = String(req.session.user.id);
-
-        const userWishlist = await Wishlist.find({
-            userId: userId
-        }).sort({ _id: 1 });
-
-        const index = Number(req.params.index);
-
-        if (
-            !Number.isInteger(index) ||
-            index < 0 ||
-            index >= userWishlist.length
-        ) {
-            return res.status(404).json({
-                message: "Wishlist product not found"
-            });
-        }
-
-        const item = userWishlist[index];
-
-        await Wishlist.findOneAndDelete({
-            _id: item._id,
-            userId: userId
-        });
-
-        res.json({
-            message: "Product removed from wishlist!"
-        });
-
-    } catch (error) {
-        console.error("Wishlist deletion error:", error);
-
-        res.status(500).json({
-            message: "Unable to remove product"
-        });
-    }
-});
 // Save a new review
 app.post("/api/reviews", requireLogin, async (req, res) => {
     try {
@@ -418,20 +350,48 @@ app.post("/api/reviews", requireLogin, async (req, res) => {
 // Save a new offer
 app.post("/api/offers", requireLogin, requireBusiness, async (req, res) => {
     try {
-        const newOffer = new Offer({
-            ...req.body,
+        const {
+            productId,
+            title,
+            discount,
+            description,
+            expiryDate
+        } = req.body;
+
+        if (
+            !productId ||
+            !title ||
+            !description ||
+            !Number.isInteger(Number(discount)) ||
+            Number(discount) < 1 ||
+            Number(discount) > 100
+        ) {
+            return res.status(400).json({
+                message: "Please provide valid offer details."
+            });
+        }
+
+        // Find a product owned by the logged-in business
+        const product = await Product.findOne({
+            _id: productId,
             ownerId: req.session.user.id
         });
 
-        if (
-            !newOffer.business ||
-            !newOffer.title ||
-            !newOffer.description
-        ) {
-            return res.status(400).json({
-                message: "Required offer details are missing"
+        if (!product) {
+            return res.status(404).json({
+                message: "Selected product was not found in your products."
             });
         }
+
+        const newOffer = new Offer({
+            productId: product._id,
+            business: product.business,
+            title: title.trim(),
+            discount: Number(discount),
+            description: description.trim(),
+            expiryDate,
+            ownerId: req.session.user.id
+        });
 
         await newOffer.save();
 

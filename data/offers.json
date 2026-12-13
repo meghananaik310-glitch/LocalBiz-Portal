@@ -22,5 +22,14 @@
     "discount": 80,
     "description": "get 80% offers",
     "expiryDate": "2026-12-18"
+  },
+  {
+    "id": 1796351944481,
+    "business": "Meghana",
+    "title": "chrismas offer",
+    "discount": 90,
+    "description": "get 90% offers",
+    "expiryDate": "2026-12-27",
+    "ownerId": 1796262859146
   }
 ]

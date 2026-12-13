@@ -349,3 +349,180 @@ footer {
     margin-bottom: 15px;
     background: #f5f5f5;
 }
+
+/* =================================
+   PROFESSIONAL LOCALBIZ HEADER
+================================= */
+
+.main-header {
+    background: #123b65;
+    color: white;
+    padding: 15px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.main-header .logo {
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.main-nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.main-nav a:hover {
+    color: #8ee5c2;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.header-icon {
+    color: white;
+    text-decoration: none;
+    font-size: 25px;
+}
+
+.header-icon:hover {
+    color: #8ee5c2;
+}
+
+.profile-menu {
+    position: relative;
+}
+
+.profile-button {
+    background: #147d64;
+    color: white;
+    border-radius: 25px;
+    padding: 10px 16px;
+}
+
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 45px;
+    min-width: 190px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+}
+
+.profile-dropdown a,
+.profile-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    text-align: left;
+    text-decoration: none;
+    color: #123b65;
+    background: white;
+    border: none;
+    border-radius: 0;
+    font-size: 14px;
+}
+
+.profile-dropdown a:hover,
+.profile-dropdown button:hover {
+    background: #e1efff;
+}
+
+@media (max-width: 800px) {
+    .main-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .main-nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .header-actions {
+        justify-content: center;
+    }
+}
+/* Public Offers Section */
+.public-offers-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.public-offer-card {
+    background: #ffffff;
+    border: 1px solid #d5e8e5;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease;
+}
+
+.public-offer-card:hover {
+    transform: translateY(-5px);
+}
+
+.public-offer-image {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.public-offer-card h3 {
+    color: #123b65;
+    margin-bottom: 10px;
+}
+
+.public-offer-card p {
+    margin: 8px 0;
+    color: #444;
+}
+
+.public-offer-card p:nth-of-type(1) {
+    color: #147d64;
+    font-weight: bold;
+}
+
+.public-offer-card .original-price {
+    color: #888;
+    text-decoration: line-through;
+    font-weight: normal;
+}
+
+.public-offer-card .offer-price {
+    color: #147d64;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .public-offers-container {
+        grid-template-columns: 1fr;
+    }
+}

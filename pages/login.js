@@ -86,10 +86,12 @@ loginForm.addEventListener("submit", async function(event) {
 if (response.ok) {
     loginForm.reset();
 
-    loginForm.hidden = true;
-    registerForm.hidden = true;
-
-    logoutButton.hidden = false;
+    if (result.user.role === "customer") {
+        window.location.href = "/pages/customer-dashboard.html";
+    } 
+    else if (result.user.role === "business") {
+        window.location.href = "/pages/business-dashboard.html";
+    }
 }
     } catch (error) {
         console.error("Login error:", error);
