@@ -6,18 +6,30 @@ const mongoose = require("mongoose");
 const Product = require("./models/Product");
 const Offer = require("./models/Offer");
 const Review = require("./models/Review");
+const User = require("./models/User");
 const Notification = require("./models/Notification");
 const app = express();
 const session = require("express-session");
+const MongoStore = require("connect-mongo").default;
 
+
+app.set("trust proxy", 1);
 
 app.use(session({
+    name: "localbiz.sid",
     secret: process.env.SESSION_SECRET || "localbiz-development-secret",
     resave: false,
     saveUninitialized: false,
+
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI,
+        collectionName: "sessions",
+        ttl: 24 * 60 * 60
+    }),
+
     cookie: {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         maxAge: 24 * 60 * 60 * 1000
     }
@@ -40,7 +52,7 @@ function requireBusiness(req, res, next) {
 
     next();
 }
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Read JSON data
 app.use(express.json({ limit: "5mb" }));
@@ -479,7 +491,7 @@ console.log("Collection:", Product.collection.name);
     }
 });
 
-// Register a new user
+
 app.post("/api/register", async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
@@ -489,11 +501,12 @@ app.post("/api/register", async (req, res) => {
                 message: "Please fill in all fields."
             });
         }
+
         if (!["customer", "business"].includes(role)) {
-    return res.status(400).json({
-        message: "Please select a valid account type."
-    });
-}
+            return res.status(400).json({
+                message: "Please select a valid account type."
+            });
+        }
 
         if (password.length < 8) {
             return res.status(400).json({
@@ -501,15 +514,11 @@ app.post("/api/register", async (req, res) => {
             });
         }
 
-        const users = JSON.parse(
-            fs.readFileSync(usersFile, "utf8")
-        );
-
         const normalizedEmail = email.trim().toLowerCase();
 
-        const existingUser = users.find(
-            user => user.email === normalizedEmail
-        );
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -525,21 +534,16 @@ app.post("/api/register", async (req, res) => {
             64
         );
 
-        const newUser = {
-            id: Date.now(),
+        const newUser = new User({
+            id: String(Date.now()),
             name: name.trim(),
             email: normalizedEmail,
-            role: role,
-            salt: salt,
+            role,
+            salt,
             password: hashedPassword.toString("hex")
-        };
+        });
 
-        users.push(newUser);
-
-        fs.writeFileSync(
-            usersFile,
-            JSON.stringify(users, null, 2)
-        );
+        await newUser.save();
 
         res.status(201).json({
             message: "Registration successful!"
@@ -548,12 +552,19 @@ app.post("/api/register", async (req, res) => {
     } catch (error) {
         console.error("Registration error:", error);
 
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "Email is already registered."
+            });
+        }
+
         res.status(500).json({
             message: "Registration failed."
         });
     }
 });
-// Login an existing user
+
+
 app.post("/api/login", async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -564,15 +575,11 @@ app.post("/api/login", async (req, res) => {
             });
         }
 
-        const users = JSON.parse(
-            fs.readFileSync(usersFile, "utf8")
-        );
-
         const normalizedEmail = email.trim().toLowerCase();
 
-        const user = users.find(
-            item => item.email === normalizedEmail
-        );
+        const user = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (!user) {
             return res.status(401).json({
@@ -592,10 +599,8 @@ app.post("/api/login", async (req, res) => {
         );
 
         if (
-            !crypto.timingSafeEqual(
-                hashedPassword,
-                storedPassword
-            )
+            storedPassword.length !== hashedPassword.length ||
+            !crypto.timingSafeEqual(hashedPassword, storedPassword)
         ) {
             return res.status(401).json({
                 message: "Invalid email or password."
@@ -622,6 +627,7 @@ app.post("/api/login", async (req, res) => {
         });
     }
 });
+
 // Logout user
 app.post("/api/logout", (req, res) => {
     req.session.destroy((error) => {
